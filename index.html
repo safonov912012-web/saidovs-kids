@@ -99,7 +99,7 @@ function h(tag, attrs, ...kids){
 
 /* Разбор подписи поста: бренд, модель, размеры, цена, скидка */
 function parseCaption(text){
-  const clean = (text || '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').trim();
+  const clean = (text || '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]+/gu, '\n').trim();
   const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
   const skip = /размер|заказ|доставк|\$|sale|скидк|@|\+\d/i;
   const title = lines.filter(l => !skip.test(l));
