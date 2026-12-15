@@ -1,2 +1,2 @@
-# saidovs-kids
-Saidovs Kids: каталог детской обуви
+# saidovs_women
+ каталог женской и детской обуви
