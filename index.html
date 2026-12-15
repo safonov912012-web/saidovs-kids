@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saidovs Kids: детская обувь из Германии</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#13264B; --blue:#2F6FDE; --yellow:#FFC93C; --red:#E5383B;
+  --paper:#F2F5FB; --card:#fff; --muted:#5B6987; --line:#DDE4F2;
+  font-family:Rubik,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--navy);line-height:1.5}
+.stripes{height:8px;background:linear-gradient(90deg,var(--navy) 0 25%,var(--yellow) 25% 50%,var(--red) 50% 75%,var(--blue) 75%)}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.top{padding:20px 0 16px}
+h1{margin:0;font-size:clamp(28px,6vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.sub{margin:6px 0 0;color:var(--muted);max-width:52ch}
+.tools{display:flex;gap:10px;flex-wrap:wrap;padding:0 0 18px}
+.tools input,.tools select{font:inherit;font-size:16px;padding:11px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--navy);min-width:0}
+.tools input{flex:1 1 220px}
+.tools select{flex:0 1 170px}
+.tools input:focus-visible,.tools select:focus-visible,a:focus-visible,button:focus-visible,.gallery:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.notice{margin:16px 0 0;padding:12px 14px;background:#FFF4CC;border-left:6px solid var(--yellow);border-radius:8px;font-size:14px}
+main{padding:22px 0 48px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{background:var(--card);border-radius:20px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.media{position:relative;background:#EEF2FA}
+.gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gallery::-webkit-scrollbar{display:none}
+.gallery img,.nophoto{flex:0 0 100%;aspect-ratio:1/1;object-fit:contain;scroll-snap-align:center;background:#EEF2FA}
+.nophoto{display:grid;place-items:center;color:var(--muted);font-size:15px}
+.count{position:absolute;left:10px;bottom:10px;background:rgba(19,38,75,.85);color:#fff;font-size:13px;padding:2px 10px;border-radius:99px}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--navy);font-size:18px;cursor:pointer;box-shadow:0 1px 4px rgba(19,38,75,.25)}
+.nav.prev{left:8px}.nav.next{right:8px}
+.price{position:absolute;right:10px;top:10px;background:var(--yellow);color:var(--navy);font-weight:800;font-size:22px;padding:4px 14px;border-radius:12px;transform:rotate(-3deg)}
+.sale{position:absolute;left:10px;top:10px;background:var(--red);color:#fff;font-weight:700;font-size:14px;padding:3px 12px;border-radius:99px}
+.body{padding:14px 16px 18px;display:flex;flex-direction:column;gap:4px;flex:1}
+.brand{margin:0;color:var(--muted);font-weight:500}
+.model{margin:0;font-size:24px;font-weight:800;line-height:1.15}
+.sizes{margin:2px 0 12px}
+.buy{margin-top:auto;display:block;text-align:center;text-decoration:none;background:var(--blue);color:#fff;font-weight:700;padding:12px 16px;border-radius:12px}
+.buy:hover{background:var(--navy)}
+.state{text-align:center;color:var(--muted);padding:48px 12px}
+footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0;color:var(--muted);font-size:14px}
+footer a{color:var(--blue);font-weight:500}
+@media (prefers-reduced-motion:no-preference){.gallery{scroll-behavior:smooth}}
+@media (hover:none){.nav{display:none}}
+</style>
+</head>
+<body>
+<div class="stripes"></div>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>Saidovs Kids</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Поиск по бренду или модели" aria-label="Поиск по бренду или модели">
+      <select id="size" aria-label="Размер"><option value="">Все размеры</option></select>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="demo" class="notice" hidden>Сейчас показаны примеры. Чтобы подключить ваш канал, впишите адрес и ключ Supabase в блок CONFIG в начале скрипта.</div>
+  <div id="grid" class="grid" aria-live="polite"></div>
+  <p id="state" class="state">Загружаем каталог…</p>
+</main>
+<footer>
+  <div class="wrap">Заказы и вопросы: <a id="tg" href="#"></a></div>
+</footer>
+
+<script>
+/* ---------- CONFIG ---------- */
+const CONFIG = {
+  SUPABASE_URL: '',   // например https://abcd1234.supabase.co
+  SUPABASE_KEY: '',   // публичный ключ anon
+  TELEGRAM: 'saidovs_kids1',
+  DELIVERY: '10–15 дней'
+};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs || {})){
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null) e.append(c);
+  return e;
+}
+
+/* Разбор подписи поста: бренд, модель, размеры, цена, скидка */
+function parseCaption(text){
+  const clean = (text || '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').trim();
+  const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
+  const skip = /размер|заказ|доставк|\$|sale|скидк|@|\+\d/i;
+  const title = lines.filter(l => !skip.test(l));
+  const price = clean.match(/(\d+(?:[.,]\d+)?)\s*\$/);
+  const sz = clean.match(/(\d{2})\s*[-–—]\s*(\d{2})/);
+  return {
+    brand: title[0] || 'Без названия',
+    model: title[1] || '',
+    price: price ? price[1] : null,
+    sizes: sz ? [+sz[1], +sz[2]] : null,
+    sale: /sale|скидк|chegirma/i.test(clean)
+  };
+}
+
+/* ---------- данные ---------- */
+function shoe(a, b, c, tilt){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#F0F3FA"/><g transform="rotate(${tilt} 150 170)"><rect x="50" y="175" width="200" height="38" rx="19" fill="#13264B"/><path d="M80 178Q105 112 160 122L172 178Z" fill="${a}"/><path d="M150 178Q172 104 232 134L244 178Z" fill="${b}"/><path d="M215 178Q240 150 256 168L256 190Z" fill="${c}"/></g></svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+function demoData(){
+  const tommy = '💎💎Tommy Hilfiger 💎💎\nJOEL\n👟22-34 размеры есть!\n💰69$\n🔴SALE🔴\n📩Для заказа @saidovs_kids1';
+  const more = (b, m, p, s) => `${b}\n${m}\n👟${s} размеры есть!\n💰${p}$`;
+  const pics = (a, b, c) => [0, -6, 6, -12, 12].map(t => shoe(a, b, c, t));
+  return {
+    posts: [
+      {album_id:'1', posted_at:'3', caption:tommy},
+      {album_id:'2', posted_at:'2', caption:more('Пример бренда','Модель 2',49,'24-35')},
+      {album_id:'3', posted_at:'1', caption:more('Пример бренда','Модель 3',59,'20-30')}
+    ],
+    photos: [
+      ...pics('#FFC93C','#E5383B','#2F6FDE').map(url => ({album_id:'1', url})),
+      ...pics('#2F6FDE','#FFC93C','#E5383B').map(url => ({album_id:'2', url})),
+      ...pics('#E5383B','#2F6FDE','#FFC93C').map(url => ({album_id:'3', url}))
+    ]
+  };
+}
+async function loadData(){
+  const {SUPABASE_URL: u, SUPABASE_KEY: k} = CONFIG;
+  if (!u || !k){ $('#demo').hidden = false; return demoData(); }
+  const hd = {apikey: k, Authorization: 'Bearer ' + k};
+  const [p, f] = await Promise.all([
+    fetch(`${u}/rest/v1/posts?select=album_id,posted_at,caption&order=posted_at.desc&limit=100`, {headers: hd}),
+    fetch(`${u}/rest/v1/photos?select=album_id,url&order=id.asc&limit=1000`, {headers: hd})
+  ]);
+  if (!p.ok || !f.ok) throw new Error('load');
+  return {posts: await p.json(), photos: await f.json()};
+}
+
+/* ---------- отображение ---------- */
+let items = [];
+
+function card(it){
+  const n = it.photos.length;
+  const media = h('div', {class:'media'});
+  if (n){
+    const g = h('div', {class:'gallery', tabindex:'0', 'aria-label':`Фото: ${it.brand} ${it.model}`},
+      it.photos.map((url, i) => h('img', {src:url, alt:`${it.brand} ${it.model}, фото ${i+1}`, loading:'lazy'})));
+    const count = h('span', {class:'count', text:`1 / ${n}`});
+    g.addEventListener('scroll', () => {
+      count.textContent = `${Math.round(g.scrollLeft / g.clientWidth) + 1} / ${n}`;
+    }, {passive:true});
+    media.append(g, count);
+    if (n > 1){
+      const mk = (cls, label, sym, dir) => {
+        const b = h('button', {class:`nav ${cls}`, type:'button', 'aria-label':label, text:sym});
+        b.addEventListener('click', () => g.scrollBy({left: dir * g.clientWidth, behavior:'smooth'}));
+        return b;
+      };
+      media.append(mk('prev','Предыдущее фото','‹',-1), mk('next','Следующее фото','›',1));
+    }
+  } else {
+    media.append(h('div', {class:'nophoto', text:'Фото скоро появятся'}));
+  }
+  if (it.sale) media.append(h('span', {class:'sale', text:'SALE'}));
+  if (it.price) media.append(h('div', {class:'price', text:`${it.price}$`}));
+
+  const msg = `Здравствуйте! Интересует ${it.brand} ${it.model}`.trim();
+  const buy = h('a', {class:'buy', href:`https://t.me/${CONFIG.TELEGRAM}?text=${encodeURIComponent(msg)}`, target:'_blank', rel:'noopener', text:'Заказать в Telegram'});
+  const body = h('div', {class:'body'},
+    h('p', {class:'brand', text:it.brand}),
+    it.model ? h('h2', {class:'model', text:it.model}) : null,
+    h('p', {class:'sizes', text: it.sizes ? `Размеры ${it.sizes[0]}–${it.sizes[1]}` : 'Размеры уточняйте'}),
+    buy);
+  return h('article', {class:'card'}, media, body);
+}
+
+function render(){
+  const q = $('#q').value.trim().toLowerCase();
+  const s = +$('#size').value;
+  const list = items.filter(it =>
+    (!q || `${it.brand} ${it.model}`.toLowerCase().includes(q)) &&
+    (!s || !it.sizes || (s >= it.sizes[0] && s <= it.sizes[1])));
+  $('#grid').replaceChildren(...list.map(card));
+  const st = $('#state');
+  st.hidden = list.length > 0;
+  st.textContent = items.length ? 'Ничего не найдено. Сбросьте размер или поиск.' : 'Пока нет моделей. Загляните позже.';
+}
+
+function fillSizes(){
+  const all = items.filter(i => i.sizes).flatMap(i => i.sizes);
+  if (!all.length) return;
+  for (let s = Math.min(...all); s <= Math.max(...all); s++) $('#size').append(h('option', {value:s, text:`Размер ${s}`}));
+}
+
+async function init(){
+  $('#sub').textContent = `Детская обувь из Германии. Доставка ${CONFIG.DELIVERY}.`;
+  const tg = $('#tg');
+  tg.href = `https://t.me/${CONFIG.TELEGRAM}`;
+  tg.textContent = '@' + CONFIG.TELEGRAM;
+  try {
+    const {posts, photos} = await loadData();
+    const byAlbum = new Map();
+    photos.forEach(p => { if (!byAlbum.has(p.album_id)) byAlbum.set(p.album_id, []); byAlbum.get(p.album_id).push(p.url); });
+    items = posts.filter(p => p.caption).map(p => ({...parseCaption(p.caption), photos: byAlbum.get(p.album_id) || []}));
+    fillSizes();
+    render();
+  } catch (e) {
+    $('#state').textContent = 'Не удалось загрузить каталог. Обновите страницу.';
+  }
+}
+$('#q').addEventListener('input', render);
+$('#size').addEventListener('change', render);
+init();
+</script>
+</body>
+</html>
