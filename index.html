@@ -21,10 +21,10 @@ header{background:var(--card);border-bottom:1px solid var(--line)}
 h1{margin:0;font-size:clamp(28px,6vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .sub{margin:6px 0 0;color:var(--muted);max-width:52ch}
 .tools{display:flex;gap:10px;flex-wrap:wrap;padding:0 0 18px}
-.tools input,.size-select{font:inherit;font-size:16px;padding:11px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--navy);min-width:0}
+.tools input,.tools select{font:inherit;font-size:16px;padding:11px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--navy);min-width:0}
 .tools input{flex:1 1 220px}
-.size-select{width:100%;font-size:14px;padding:8px 10px;border-radius:10px;margin:4px 0 10px;cursor:pointer}
-.tools input:focus-visible,.size-select:focus-visible,a:focus-visible,button:focus-visible,.gallery:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tools select{flex:0 1 170px}
+.tools input:focus-visible,.tools select:focus-visible,a:focus-visible,button:focus-visible,.gallery:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .notice{margin:16px 0 0;padding:12px 14px;background:#FFF4CC;border-left:6px solid var(--yellow);border-radius:8px;font-size:14px}
 main{padding:22px 0 48px}
 .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
@@ -42,9 +42,8 @@ main{padding:22px 0 48px}
 .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
 .brand{margin:0;color:var(--muted);font-weight:500}
 .model{margin:0;font-size:clamp(17px,1.6vw,22px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
-.sizes{margin:2px 0 12px;color:var(--muted);font-size:14px}
-.card-actions{margin-top:auto;display:flex;flex-direction:column}
-.buy{display:block;text-align:center;text-decoration:none;background:var(--blue);color:#fff;font-weight:700;padding:12px 16px;border-radius:12px}
+.sizes{margin:2px 0 12px}
+.buy{margin-top:auto;display:block;text-align:center;text-decoration:none;background:var(--blue);color:#fff;font-weight:700;padding:12px 16px;border-radius:12px}
 .buy:hover{background:var(--navy)}
 .state{text-align:center;color:var(--muted);padding:48px 12px}
 footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0;color:var(--muted);font-size:14px}
@@ -66,7 +65,6 @@ footer a{color:var(--blue);font-weight:500}
   .brand{font-size:13px}
   .model{font-size:15px}
   .sizes{font-size:13px;margin:2px 0 10px}
-  .size-select{font-size:13px;padding:7px 8px;margin:4px 0 8px}
   .buy{padding:10px 8px;font-size:13px;border-radius:10px}
 }
 @media (min-width:1500px){.wrap{max-width:1440px}}
@@ -82,6 +80,7 @@ footer a{color:var(--blue);font-weight:500}
     </div>
     <div class="tools">
       <input id="q" type="search" placeholder="Поиск по бренду или модели" aria-label="Поиск по бренду или модели">
+      <select id="size" aria-label="Размер"><option value="">Все размеры</option></select>
     </div>
   </div>
 </header>
@@ -194,3 +193,73 @@ function card(it){
   const media = h('div', {class:'media'});
   if (n){
     const g = h('div', {class:'gallery', tabindex:'0', 'aria-label':`Фото: ${it.brand} ${it.model}`},
+      it.photos.map((url, i) => photo(url, `${it.brand} ${it.model}, фото ${i+1}`)));
+    const count = h('span', {class:'count', text:`1 / ${n}`});
+    g.addEventListener('scroll', () => {
+      count.textContent = `${Math.round(g.scrollLeft / g.clientWidth) + 1} / ${n}`;
+    }, {passive:true});
+    media.append(g, count);
+    if (n > 1){
+      const mk = (cls, label, sym, dir) => {
+        const b = h('button', {class:`nav ${cls}`, type:'button', 'aria-label':label, text:sym});
+        b.addEventListener('click', () => g.scrollBy({left: dir * g.clientWidth, behavior:'smooth'}));
+        return b;
+      };
+      media.append(mk('prev','Предыдущее фото','‹',-1), mk('next','Следующее фото','›',1));
+    }
+  } else {
+    media.append(h('div', {class:'nophoto', text:'Фото скоро появятся'}));
+  }
+  if (it.sale) media.append(h('span', {class:'sale', text:'SALE'}));
+  if (it.price) media.append(h('div', {class:'price', text:`${it.price}$`}));
+
+  const msg = `Здравствуйте! Интересует ${it.brand} ${it.model}`.trim();
+  const buy = h('a', {class:'buy', href:`https://t.me/${CONFIG.TELEGRAM}?text=${encodeURIComponent(msg)}`, target:'_blank', rel:'noopener', text:'Заказать в Telegram'});
+  const body = h('div', {class:'body'},
+    h('p', {class:'brand', text:it.brand}),
+    it.model ? h('h2', {class:'model', text:it.model}) : null,
+    h('p', {class:'sizes', text: it.sizes ? `Размеры ${it.sizes[0]}–${it.sizes[1]}` : 'Размеры уточняйте'}),
+    buy);
+  return h('article', {class:'card'}, media, body);
+}
+
+function render(){
+  const q = $('#q').value.trim().toLowerCase();
+  const s = +$('#size').value;
+  const list = items.filter(it =>
+    (!q || `${it.brand} ${it.model}`.toLowerCase().includes(q)) &&
+    (!s || !it.sizes || (s >= it.sizes[0] && s <= it.sizes[1])));
+  $('#grid').replaceChildren(...list.map(card));
+  const st = $('#state');
+  st.hidden = list.length > 0;
+  st.textContent = items.length ? 'Ничего не найдено. Сбросьте размер или поиск.' : 'Пока нет моделей. Загляните позже.';
+}
+
+function fillSizes(){
+  const all = items.filter(i => i.sizes).flatMap(i => i.sizes);
+  if (!all.length) return;
+  for (let s = Math.min(...all); s <= Math.max(...all); s++) $('#size').append(h('option', {value:s, text:`Размер ${s}`}));
+}
+
+async function init(){
+  $('#sub').textContent = `Детская и женская обувь из Германии. Доставка ${CONFIG.DELIVERY}.`;
+  const tg = $('#tg');
+  tg.href = `https://t.me/${CONFIG.TELEGRAM}`;
+  tg.textContent = '@' + CONFIG.TELEGRAM;
+  try {
+    const {posts, photos} = await loadData();
+    const byAlbum = new Map();
+    photos.forEach(p => { if (!byAlbum.has(p.album_id)) byAlbum.set(p.album_id, []); byAlbum.get(p.album_id).push(p.url); });
+    items = posts.filter(p => p.caption).map(p => ({...parseCaption(p.caption), photos: byAlbum.get(p.album_id) || []}));
+    fillSizes();
+    render();
+  } catch (e) {
+    $('#state').textContent = 'Не удалось загрузить каталог. Обновите страницу.';
+  }
+}
+$('#q').addEventListener('input', render);
+$('#size').addEventListener('change', render);
+init();
+</script>
+</body>
+</html>
