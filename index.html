@@ -271,7 +271,7 @@ function card(it){
 }
 
 // Новинка: пост за последние NEW_DAYS дней или со словом «новинка / new / yangi» в подписи.
-const NEW_DAYS = 14;
+const NEW_DAYS = 7;
 let filter = '';
 function isNewPost(p){
   if (/новинк|\bnew\b|yangi/i.test(p.caption || '')) return true;
