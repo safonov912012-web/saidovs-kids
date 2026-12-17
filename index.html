@@ -16,7 +16,25 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--navy);line-height:1.5}
 .stripes{height:8px;background:linear-gradient(90deg,var(--navy) 0 25%,var(--yellow) 25% 50%,var(--red) 50% 75%,var(--blue) 75%)}
-header{background:var(--card);border-bottom:1px solid var(--line)}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;transition:box-shadow .2s}
+header.compact{box-shadow:0 4px 14px rgba(19,38,75,.12)}
+header.compact .top{padding:10px 0 8px;align-items:center}
+header.compact h1{font-size:24px}
+header.compact .sub,header.compact .lang label{display:none}
+header.compact .tools{padding-bottom:8px}
+header.compact .filters{padding-bottom:10px}
+header.compact .filter{padding:8px 10px;font-size:15px}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none;position:relative}
+header.compact .side{flex-direction:row;align-items:center}
+.burger{width:48px;height:44px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;display:grid;place-content:center;gap:5px;padding:0}
+.burger span{display:block;width:24px;height:3px;border-radius:2px;background:var(--navy);transition:transform .2s,opacity .2s}
+.burger[aria-expanded="true"] span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+.burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+.menu{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(19,38,75,.18);padding:6px;display:flex;flex-direction:column;z-index:40}
+.menu[hidden]{display:none}
+.menu a,.menu button{font:inherit;font-size:16px;font-weight:600;color:var(--navy);text-decoration:none;text-align:left;background:none;border:0;padding:12px 14px;border-radius:10px;cursor:pointer}
+.menu a:hover,.menu button:hover{background:var(--paper)}
 .wrap{max-width:1280px;margin:0 auto;padding:0 20px}
 .top{padding:20px 0 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .lang{display:flex;flex-direction:column;align-items:flex-end;flex:none}
@@ -116,21 +134,31 @@ footer a{color:var(--blue);font-weight:500}
 </style>
 </head>
 <body>
-<div class="stripes"></div>
-<header>
+<header id="hdr">
+  <div class="stripes"></div>
   <div class="wrap">
     <div class="top">
       <div>
         <h1>Saidovs_Women</h1>
         <p class="sub" id="sub"></p>
       </div>
-      <div class="lang">
-        <label for="lang">Language:</label>
-        <select id="lang">
-          <option value="ru">Русский</option>
-          <option value="uz">O‘zbekcha</option>
-          <option value="en">English</option>
-        </select>
+      <div class="side">
+        <div class="lang">
+          <label for="lang">Language:</label>
+          <select id="lang">
+            <option value="ru">Русский</option>
+            <option value="uz">O‘zbekcha</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="menu" data-i18n-aria="menu"><span></span><span></span><span></span></button>
+        <nav class="menu" id="menu" hidden>
+          <button type="button" data-go="all" data-i18n="all">Все модели</button>
+          <button type="button" data-go="new" data-i18n="new">Новинки</button>
+          <button type="button" data-go="sale" data-i18n="sale">Распродажа</button>
+          <button type="button" data-go="store" data-i18n="storeTitle">Наш магазин</button>
+          <a id="menu-tg" target="_blank" rel="noopener" data-i18n="writeUs">Написать в Telegram</a>
+        </nav>
       </div>
     </div>
     <div class="tools">
@@ -208,7 +236,7 @@ const I18N = {
     sizes: (a, b) => `Размеры ${a}–${b}`, size: s => `Размер ${s}`, askSizes: 'Размеры уточняйте',
     hello: (b, m) => `Здравствуйте! Интересует ${b} ${m}`, sizeMsg: s => `размер ${s}`,
     watch: 'Смотреть видео в Telegram', close: 'Закрыть', zoom: 'Открыть фото на весь экран',
-    storeTitle: 'Наш магазин', daily: 'Каждый день', friday: 'Пятница', route: 'Проложить маршрут',
+    storeTitle: 'Наш магазин', menu: 'Меню', all: 'Все модели', writeUs: 'Написать в Telegram', daily: 'Каждый день', friday: 'Пятница', route: 'Проложить маршрут',
     gmaps: 'Открыть в Google Картах', ymaps: 'Открыть в Яндекс Картах', phone: 'Телефон', mapTitle: 'Карта: SAIDOVS STORE'
   },
   uz: {
@@ -225,7 +253,7 @@ const I18N = {
     sizes: (a, b) => `O‘lchamlar ${a}–${b}`, size: s => `O‘lcham ${s}`, askSizes: 'O‘lchamlarni so‘rang',
     hello: (b, m) => `Assalomu alaykum! ${b} ${m} qiziqtiryapti`, sizeMsg: s => `o‘lcham ${s}`,
     watch: 'Videoni Telegramda ko‘rish', close: 'Yopish', zoom: 'Rasmni to‘liq ekranda ochish',
-    storeTitle: 'Bizning do‘kon', daily: 'Har kuni', friday: 'Juma', route: 'Yo‘nalish olish',
+    storeTitle: 'Bizning do‘kon', menu: 'Menyu', all: 'Barcha modellar', writeUs: 'Telegramda yozish', daily: 'Har kuni', friday: 'Juma', route: 'Yo‘nalish olish',
     gmaps: 'Google Xaritada ochish', ymaps: 'Yandex Xaritada ochish', phone: 'Telefon', mapTitle: 'Xarita: SAIDOVS STORE'
   },
   en: {
@@ -242,7 +270,7 @@ const I18N = {
     sizes: (a, b) => `Sizes ${a}–${b}`, size: s => `Size ${s}`, askSizes: 'Ask about sizes',
     hello: (b, m) => `Hello! I’m interested in ${b} ${m}`, sizeMsg: s => `size ${s}`,
     watch: 'Watch the video on Telegram', close: 'Close', zoom: 'Open photo full screen',
-    storeTitle: 'Our store', daily: 'Every day', friday: 'Friday', route: 'Get directions',
+    storeTitle: 'Our store', menu: 'Menu', all: 'All models', writeUs: 'Message us on Telegram', daily: 'Every day', friday: 'Friday', route: 'Get directions',
     gmaps: 'Open in Google Maps', ymaps: 'Open in Yandex Maps', phone: 'Phone', mapTitle: 'Map: SAIDOVS STORE'
   }
 };
@@ -537,11 +565,44 @@ $('#lang').addEventListener('change', e => {
   try { localStorage.setItem('lang', lang); } catch {}
   applyLang();
 });
-document.querySelectorAll('.filter').forEach(b => b.addEventListener('click', () => {
-  filter = filter === b.dataset.f ? '' : b.dataset.f; // повторное нажатие показывает всё
+function setFilter(f){
+  filter = f;
   document.querySelectorAll('.filter').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.f === filter)));
   render();
+}
+document.querySelectorAll('.filter').forEach(b => b.addEventListener('click', () => {
+  setFilter(filter === b.dataset.f ? '' : b.dataset.f); // повторное нажатие показывает всё
 }));
+
+/* ---------- шапка остаётся при прокрутке ---------- */
+const hdr = $('#hdr');
+let compact = false;
+addEventListener('scroll', () => {
+  const y = scrollY;
+  // запас между порогами, чтобы шапка не дёргалась, когда меняет высоту
+  if (!compact && y > 90) { compact = true; hdr.classList.add('compact'); }
+  else if (compact && y < 10) { compact = false; hdr.classList.remove('compact'); }
+}, {passive: true});
+
+/* ---------- меню (три полоски) ---------- */
+const burger = $('#burger'), menu = $('#menu');
+$('#menu-tg').href = `https://t.me/${CONFIG.TELEGRAM}`;
+function toggleMenu(open){ menu.hidden = !open; burger.setAttribute('aria-expanded', String(open)); }
+burger.addEventListener('click', e => { e.stopPropagation(); toggleMenu(menu.hidden); });
+document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) toggleMenu(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape') toggleMenu(false); });
+menu.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+  const go = b.dataset.go;
+  toggleMenu(false);
+  if (go === 'store') {
+    compact = true; hdr.classList.add('compact'); // сначала сжимаем шапку, потом считаем отступ
+    const top = $('#store').getBoundingClientRect().top + scrollY - hdr.offsetHeight;
+    scrollTo({top, behavior: 'smooth'}); return;
+  }
+  setFilter(go === 'all' ? '' : go);
+  scrollTo({top: 0, behavior: 'smooth'});
+}));
+menu.querySelector('#menu-tg').addEventListener('click', () => toggleMenu(false));
 init();
 </script>
 </body>
