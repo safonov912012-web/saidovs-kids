@@ -10,12 +10,14 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 // Сообщения в теме, начинающиеся с «//», покупателю не отправляются (заметки для своих).
 //
 // Настройка:
-//   1. Секрет TELEGRAM_BOT_TOKEN в Supabase (Edge Functions → Secrets).
+//   1. Секрет TELEGRAM_BOT_TOKEN в Supabase (Edge Functions → Secrets)
+//      или строка bot_token в таблице bot_settings.
 //   2. Открыть в браузере  <адрес функции>?setup=1  — бот подключится к этой функции.
 //   3. В группе с включёнными темами (бот — админ с правом «Управление темами»)
 //      написать /setup — бот запомнит группу.
 
-const TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
+// Токен: секрет TELEGRAM_BOT_TOKEN или строка bot_token в закрытой таблице bot_settings
+let TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const FN_URL = `${Deno.env.get("SUPABASE_URL")}/functions/v1/order-bot`;
 
 const db = createClient(
@@ -250,7 +252,8 @@ Deno.serve(async (req: Request) => {
   const json = (o: unknown, status = 200) =>
     new Response(JSON.stringify(o, null, 2), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
 
-  if (!TOKEN) return json({ error: "Нет секрета TELEGRAM_BOT_TOKEN" }, 500);
+  if (!TOKEN) TOKEN = (await getSetting("bot_token")) ?? "";
+  if (!TOKEN) return json({ error: "Нет токена бота" }, 500);
   const url = new URL(req.url);
 
   if (req.method === "GET") {
