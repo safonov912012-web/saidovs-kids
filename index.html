@@ -100,6 +100,7 @@ const CONFIG = {
   SUPABASE_URL: 'https://nykotzbdrkqnnbjivfog.supabase.co',
   SUPABASE_KEY: 'sb_publishable_LZsqcui15q0LImZywBRyEw_DFtrC2RQ',
   TELEGRAM: 'saidovs_kids1',
+  BOT: '',            // имя бота для заказов без @, например 'saidovs_order_bot'. Пусто — заказ идёт в личку TELEGRAM
   DELIVERY: '10–15 дней'
 };
 
@@ -214,12 +215,18 @@ function card(it){
   if (it.sale) media.append(h('span', {class:'sale', text:'SALE'}));
   if (it.price) media.append(h('div', {class:'price', text:`${it.price}$`}));
 
+  // Ссылка для бота: «saidovskids-8810» (+ «-s24» с размером), не длиннее 64 символов
+  const tme = (it.album || '').match(/^https:\/\/t\.me\/(\w+)\/(\d+)$/);
+  const startRef = (tme ? `${tme[1]}-${tme[2]}` : (it.album || '')).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 59);
+  const orderUrl = (msg, size) => CONFIG.BOT
+    ? `https://t.me/${CONFIG.BOT}?start=${startRef}${size ? `-s${size}` : ''}`
+    : `https://t.me/${CONFIG.TELEGRAM}?text=${encodeURIComponent(withRef(msg))}`;
   const ref = /^https?:\/\//.test(it.album || '') ? it.album : (it.photos[0] || '');
   const baseMsg = `Здравствуйте! Интересует ${it.brand} ${it.model}`.trim();
   const withRef = m => ref ? `${m}\n${ref}` : m;
   const buy = h('a', {
     class:'buy',
-    href:`https://t.me/${CONFIG.TELEGRAM}?text=${encodeURIComponent(withRef(baseMsg))}`,
+    href:orderUrl(baseMsg),
     target:'_blank',
     rel:'noopener',
     text:'Заказать в Telegram'
@@ -236,7 +243,7 @@ function card(it){
     }
     sel.addEventListener('change', () => {
       const fullMsg = sel.value ? `${baseMsg}, размер ${sel.value}` : baseMsg;
-      buy.href = `https://t.me/${CONFIG.TELEGRAM}?text=${encodeURIComponent(withRef(fullMsg))}`;
+      buy.href = orderUrl(fullMsg, sel.value);
     });
     actions.append(sel);
   } else {
