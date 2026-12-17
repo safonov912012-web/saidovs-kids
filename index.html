@@ -265,7 +265,8 @@ async function init(){
     const {posts, photos} = await loadData();
     const byAlbum = new Map();
     photos.forEach(p => { if (!byAlbum.has(p.album_id)) byAlbum.set(p.album_id, []); byAlbum.get(p.album_id).push(p.url); });
-    items = posts.filter(p => p.caption).map(p => ({...parseCaption(p.caption), photos: byAlbum.get(p.album_id) || [], album: p.album_id}));
+    items = posts.filter(p => p.caption).map(p => ({...parseCaption(p.caption), photos: byAlbum.get(p.album_id) || [], album: p.album_id}))
+      .filter(it => it.sizes); // показываем только посты с указанными размерами
     render();
   } catch (e) {
     $('#state').textContent = 'Не удалось загрузить каталог. Обновите страницу.';
