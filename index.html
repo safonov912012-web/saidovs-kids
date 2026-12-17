@@ -210,13 +210,13 @@ footer a{color:var(--blue);font-weight:500}
 const CONFIG = {
   SUPABASE_URL: 'https://nykotzbdrkqnnbjivfog.supabase.co',
   SUPABASE_KEY: 'sb_publishable_LZsqcui15q0LImZywBRyEw_DFtrC2RQ',
-  TELEGRAM: 'saidovs_kids1',
+  TELEGRAM: 'saidovs_women',
   BOT: 'ilya22091991bot', // имя бота для заказов без @, например 'saidovs_order_bot'. Пусто — заказ идёт в личку TELEGRAM
   DELIVERY_DAYS: '10–15',
   // Магазин на карте: координаты точки SAIDOVS STORE (плюс-код 75CG+QRG, Ташкент).
   STORE_LAT: 41.271937, STORE_LON: 69.177078,
   STORE_LINK: 'https://maps.app.goo.gl/zqwSs8d5Qtx44njC7',
-  PHONE: '',      // телефон магазина, например '+998 90 123 45 67'. Пусто — не показывается
+  PHONE: '+998 90 317 05 03', // телефон магазина, например '+998 90 123 45 67'. Пусто — не показывается
   INSTAGRAM: ''   // Instagram без @. Пусто — не показывается
 };
 
@@ -348,7 +348,7 @@ function shoe(a, b, c, tilt){
   return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
 }
 function demoData(){
-  const tommy = '💎💎Tommy Hilfiger 💎💎\nJOEL\n👟22-34 размеры есть!\n💰69$\n🔴SALE🔴\n📩Для заказа @saidovs_kids1';
+  const tommy = '💎💎Tommy Hilfiger 💎💎\nJOEL\n👟22-34 размеры есть!\n💰69$\n🔴SALE🔴\n📩Для заказа @saidovs_women';
   const more = (b, m, p, s) => `${b}\n${m}\n👟${s} размеры есть!\n💰${p}$`;
   const pics = (a, b, c) => [0, -6, 6, -12, 12].map(t => shoe(a, b, c, t));
   return {
