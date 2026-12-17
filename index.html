@@ -38,9 +38,23 @@ main{padding:22px 0 48px}
 .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
 .card{background:var(--card);border-radius:20px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
 .media{position:relative;background:#EEF2FA}
-.gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:1/1;width:100%;max-height:60vh}
+.gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/5;width:100%;max-height:70vh}
 .gallery::-webkit-scrollbar{display:none}
-.gallery img,.nophoto{flex:0 0 100%;width:100%;height:100%;min-width:0;display:block;object-fit:contain;scroll-snap-align:center;background:#EEF2FA}
+.slide{position:relative;flex:0 0 100%;width:100%;height:100%;min-width:0;scroll-snap-align:center}
+.slide img{width:100%;height:100%;display:block;object-fit:cover;background:#EEF2FA;cursor:zoom-in}
+.nophoto{flex:0 0 100%;width:100%;height:100%;display:grid;place-items:center;background:#EEF2FA}
+.vplay{position:absolute;inset:0;display:grid;place-items:center;text-decoration:none;pointer-events:none}
+.vplay span{width:64px;height:64px;border-radius:50%;background:rgba(19,38,75,.72);color:#fff;font-size:28px;display:grid;place-items:center;padding-left:5px;pointer-events:auto;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.vdur{position:absolute;right:10px;bottom:10px;background:rgba(19,38,75,.85);color:#fff;font-size:13px;padding:2px 10px;border-radius:99px;pointer-events:none}
+.lb{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+.lb[hidden]{display:none}
+.lb-track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.lb-track::-webkit-scrollbar{display:none}
+.lb-track .slide img{object-fit:contain;background:#000;cursor:default}
+.lb-close{position:absolute;right:12px;top:12px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:var(--navy);font-size:22px;cursor:pointer}
+.lb-count{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);color:#fff;background:rgba(255,255,255,.18);padding:3px 12px;border-radius:99px;font-size:14px}
+.lb .nav{z-index:2}
+body.lb-open{overflow:hidden}
 .nophoto{display:grid;place-items:center;color:var(--muted);font-size:15px;aspect-ratio:1/1}
 .count{position:absolute;left:10px;bottom:10px;background:rgba(19,38,75,.85);color:#fff;font-size:13px;padding:2px 10px;border-radius:99px}
 .nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--navy);font-size:18px;cursor:pointer;box-shadow:0 1px 4px rgba(19,38,75,.25)}
@@ -69,6 +83,8 @@ footer a{color:var(--blue);font-weight:500}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .card{border-radius:14px}
   .gallery{max-height:none}
+  .vplay span{width:48px;height:48px;font-size:21px}
+  .vdur{right:6px;bottom:6px;font-size:11px;padding:1px 8px}
   .price{right:6px;top:6px;font-size:15px;padding:2px 9px;border-radius:9px}
   .sale{left:6px;top:6px;font-size:11px;padding:2px 8px}
   .count{left:6px;bottom:6px;font-size:11px;padding:1px 8px}
@@ -114,6 +130,11 @@ footer a{color:var(--blue);font-weight:500}
   <div id="grid" class="grid" aria-live="polite"></div>
   <p id="state" class="state">Загружаем каталог…</p>
 </main>
+<div id="lb" class="lb" hidden role="dialog" aria-modal="true">
+  <button type="button" class="lb-close" id="lb-close">✕</button>
+  <div class="lb-track" id="lb-track"></div>
+  <span class="lb-count" id="lb-count"></span>
+</div>
 <footer>
   <div class="wrap"><span data-i18n="contacts">Заказы и вопросы:</span> <a id="tg" href="#"></a></div>
 </footer>
@@ -142,7 +163,8 @@ const I18N = {
     noName: 'Без названия', photos: 'Фото', photo: 'фото', prev: 'Предыдущее фото', next: 'Следующее фото',
     soon: 'Фото скоро появятся', order: 'Заказать в Telegram', pickSize: 'Выберите размер',
     sizes: (a, b) => `Размеры ${a}–${b}`, size: s => `Размер ${s}`, askSizes: 'Размеры уточняйте',
-    hello: (b, m) => `Здравствуйте! Интересует ${b} ${m}`, sizeMsg: s => `размер ${s}`
+    hello: (b, m) => `Здравствуйте! Интересует ${b} ${m}`, sizeMsg: s => `размер ${s}`,
+    watch: 'Смотреть видео в Telegram', close: 'Закрыть', zoom: 'Открыть фото на весь экран'
   },
   uz: {
     title: 'Saidovs_women: Germaniyadan bolalar va ayollar poyabzali',
@@ -156,7 +178,8 @@ const I18N = {
     noName: 'Nomsiz', photos: 'Rasmlar', photo: 'rasm', prev: 'Oldingi rasm', next: 'Keyingi rasm',
     soon: 'Rasmlar tez orada qo‘shiladi', order: 'Buyurtma berish', pickSize: 'O‘lchamni tanlang',
     sizes: (a, b) => `O‘lchamlar ${a}–${b}`, size: s => `O‘lcham ${s}`, askSizes: 'O‘lchamlarni so‘rang',
-    hello: (b, m) => `Assalomu alaykum! ${b} ${m} qiziqtiryapti`, sizeMsg: s => `o‘lcham ${s}`
+    hello: (b, m) => `Assalomu alaykum! ${b} ${m} qiziqtiryapti`, sizeMsg: s => `o‘lcham ${s}`,
+    watch: 'Videoni Telegramda ko‘rish', close: 'Yopish', zoom: 'Rasmni to‘liq ekranda ochish'
   },
   en: {
     title: 'Saidovs_women: Kids’ and women’s shoes from Germany',
@@ -170,7 +193,8 @@ const I18N = {
     noName: 'Untitled', photos: 'Photos', photo: 'photo', prev: 'Previous photo', next: 'Next photo',
     soon: 'Photos coming soon', order: 'Order now', pickSize: 'Choose a size',
     sizes: (a, b) => `Sizes ${a}–${b}`, size: s => `Size ${s}`, askSizes: 'Ask about sizes',
-    hello: (b, m) => `Hello! I’m interested in ${b} ${m}`, sizeMsg: s => `size ${s}`
+    hello: (b, m) => `Hello! I’m interested in ${b} ${m}`, sizeMsg: s => `size ${s}`,
+    watch: 'Watch the video on Telegram', close: 'Close', zoom: 'Open photo full screen'
   }
 };
 const savedLang = (() => { try { return localStorage.getItem('lang'); } catch { return null; } })();
@@ -247,7 +271,7 @@ async function loadData(){
   const hd = {apikey: k, Authorization: 'Bearer ' + k};
   const [p, f] = await Promise.all([
     fetch(`${u}/rest/v1/posts?select=album_id,posted_at,caption&order=posted_at.desc&limit=100`, {headers: hd}),
-    fetch(`${u}/rest/v1/photos?select=album_id,url&order=id.asc&limit=1000`, {headers: hd})
+    fetch(`${u}/rest/v1/photos?select=album_id,url,video_url,video_duration&order=id.asc&limit=1000`, {headers: hd})
   ]);
   if (!p.ok || !f.ok) throw new Error('load');
   return {posts: await p.json(), photos: await f.json()};
@@ -255,6 +279,49 @@ async function loadData(){
 
 /* ---------- отображение ---------- */
 let items = [];
+
+// Слайд: фото, а у видео — заставка с кнопкой ▶ (видео открывается в Telegram).
+function slide(m, alt){
+  const kids = [photo(m.url, alt)];
+  if (m.video){
+    kids.push(h('a', {class:'vplay', href:m.video, target:'_blank', rel:'noopener', 'aria-label':t('watch')}, h('span', {text:'▶'})));
+    if (m.dur) kids.push(h('span', {class:'vdur', text:`▶ ${m.dur}`}));
+  }
+  return h('div', {class:'slide'}, kids);
+}
+
+// Просмотр фото на весь экран: листание, ✕, кнопка «назад» на телефоне закрывает.
+function openLightbox(it, start){
+  const lb = $('#lb'), track = $('#lb-track'), count = $('#lb-count');
+  const n = it.photos.length;
+  track.replaceChildren(...it.photos.map((m, i) => slide(m, `${it.brand} ${it.model}, ${t('photo')} ${i+1}`)));
+  lb.querySelectorAll('.nav').forEach(b => b.remove());
+  if (n > 1){
+    const mk = (cls, label, sym, dir) => {
+      const b = h('button', {class:`nav ${cls}`, type:'button', 'aria-label':label, text:sym});
+      b.addEventListener('click', () => track.scrollBy({left: dir * track.clientWidth, behavior:'smooth'}));
+      return b;
+    };
+    lb.append(mk('prev', t('prev'), '‹', -1), mk('next', t('next'), '›', 1));
+  }
+  const upd = () => { count.textContent = n > 1 ? `${Math.round(track.scrollLeft / track.clientWidth) + 1} / ${n}` : ''; };
+  track.onscroll = upd;
+  $('#lb-close').setAttribute('aria-label', t('close'));
+  lb.hidden = false;
+  document.body.classList.add('lb-open');
+  track.scrollLeft = start * track.clientWidth;
+  upd();
+  history.pushState({lb: true}, '');
+  $('#lb-close').focus();
+}
+function closeLightbox(fromHistory){
+  const lb = $('#lb');
+  if (lb.hidden) return;
+  lb.hidden = true;
+  document.body.classList.remove('lb-open');
+  $('#lb-track').replaceChildren();
+  if (!fromHistory && history.state?.lb) history.back();
+}
 
 function photo(url, alt){
   const img = h('img', {alt, loading:'lazy', decoding:'async', referrerpolicy:'no-referrer'});
@@ -266,7 +333,7 @@ function photo(url, alt){
     } else if (step === 1){
       step = 2;
       const g = img.closest('.gallery');
-      img.remove();
+      (img.closest('.slide') || img).remove();
       // если ни одно фото поста не загрузилось — убираем карточку целиком
       if (g && !g.querySelector('img')) g.closest('.card')?.remove();
     }
@@ -281,7 +348,11 @@ function card(it){
   const media = h('div', {class:'media'});
   if (n){
     const g = h('div', {class:'gallery', tabindex:'0', 'aria-label':`${t('photos')}: ${brand} ${it.model}`},
-      it.photos.map((url, i) => photo(url, `${brand} ${it.model}, ${t('photo')} ${i+1}`)));
+      it.photos.map((m, i) => slide(m, `${brand} ${it.model}, ${t('photo')} ${i+1}`)));
+    g.addEventListener('click', e => {
+      if (e.target.tagName !== 'IMG') return;
+      openLightbox({...it, brand}, Math.round(g.scrollLeft / g.clientWidth));
+    });
     const count = h('span', {class:'count', text:`1 / ${n}`});
     g.addEventListener('scroll', () => {
       count.textContent = `${Math.round(g.scrollLeft / g.clientWidth) + 1} / ${n}`;
@@ -307,7 +378,7 @@ function card(it){
   const orderUrl = (msg, size) => CONFIG.BOT
     ? `https://t.me/${CONFIG.BOT}?start=${startRef}${size ? `-s${size}` : ''}`
     : `https://t.me/${CONFIG.TELEGRAM}?text=${encodeURIComponent(withRef(msg))}`;
-  const ref = /^https?:\/\//.test(it.album || '') ? it.album : (it.photos[0] || '');
+  const ref = /^https?:\/\//.test(it.album || '') ? it.album : (it.photos[0]?.url || '');
   const baseMsg = t('hello', brand, it.model).trim();
   const withRef = m => ref ? `${m}\n${ref}` : m;
   const buy = h('a', {
@@ -376,7 +447,7 @@ async function init(){
   try {
     const {posts, photos} = await loadData();
     const byAlbum = new Map();
-    photos.forEach(p => { if (!byAlbum.has(p.album_id)) byAlbum.set(p.album_id, []); byAlbum.get(p.album_id).push(p.url); });
+    photos.forEach(p => { if (!byAlbum.has(p.album_id)) byAlbum.set(p.album_id, []); byAlbum.get(p.album_id).push({url: p.url, video: p.video_url || null, dur: p.video_duration || ''}); });
     items = posts.filter(p => p.caption).map(p => ({...parseCaption(p.caption), photos: byAlbum.get(p.album_id) || [], album: p.album_id, isNew: isNewPost(p)}))
       .filter(it => it.sizes && it.photos.length); // только посты с размерами и фото
     loadState = 'ready';
@@ -387,6 +458,9 @@ async function init(){
   }
 }
 $('#q').addEventListener('input', render);
+$('#lb-close').addEventListener('click', () => closeLightbox(false));
+addEventListener('popstate', () => closeLightbox(true));
+addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(false); });
 $('#lang').addEventListener('change', e => {
   lang = e.target.value;
   try { localStorage.setItem('lang', lang); } catch {}
