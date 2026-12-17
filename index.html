@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Saidovs_women: Детская и женская обувь из Германии</title>
 <style>
 :root{
@@ -176,7 +179,10 @@ function photo(url, alt){
       img.src = 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=800&output=webp';
     } else if (step === 1){
       step = 2;
-      img.replaceWith(h('div', {class:'nophoto', text:'Фото недоступно'}));
+      const g = img.closest('.gallery');
+      img.remove();
+      // если ни одно фото поста не загрузилось — убираем карточку целиком
+      if (g && !g.querySelector('img')) g.closest('.card')?.remove();
     }
   });
   img.src = url;
@@ -266,7 +272,7 @@ async function init(){
     const byAlbum = new Map();
     photos.forEach(p => { if (!byAlbum.has(p.album_id)) byAlbum.set(p.album_id, []); byAlbum.get(p.album_id).push(p.url); });
     items = posts.filter(p => p.caption).map(p => ({...parseCaption(p.caption), photos: byAlbum.get(p.album_id) || [], album: p.album_id}))
-      .filter(it => it.sizes); // показываем только посты с указанными размерами
+      .filter(it => it.sizes && it.photos.length); // только посты с размерами и фото
     render();
   } catch (e) {
     $('#state').textContent = 'Не удалось загрузить каталог. Обновите страницу.';
