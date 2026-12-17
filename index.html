@@ -24,6 +24,11 @@ h1{margin:0;font-size:clamp(28px,6vw,44px);font-weight:800;letter-spacing:-.02em
 .tools{display:flex;gap:10px;flex-wrap:wrap;padding:0 0 18px}
 .tools input{font:inherit;font-size:16px;padding:11px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--navy);min-width:0;flex:1 1 220px}
 .tools input:focus-visible,.card-size:focus-visible,a:focus-visible,button:focus-visible,.gallery:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 0 18px}
+.filter{font:inherit;font-size:clamp(16px,2.2vw,20px);font-weight:700;letter-spacing:.04em;padding:12px 10px;border:3px solid transparent;border-radius:12px;color:#fff;cursor:pointer}
+.filter.new{background:#5AB4F5}
+.filter.sale-btn{background:#F25F5C}
+.filter[aria-pressed="true"]{border-color:var(--navy);box-shadow:0 3px 0 var(--navy)}
 .notice{margin:16px 0 0;padding:12px 14px;background:#FFF4CC;border-left:6px solid var(--yellow);border-radius:8px;font-size:14px}
 main{padding:22px 0 48px}
 .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
@@ -54,7 +59,8 @@ footer a{color:var(--blue);font-weight:500}
 @media (max-width:640px){
   .wrap{padding:0 10px}
   .top{padding:14px 0 12px}
-  .tools{padding-bottom:12px}
+  .tools{padding-bottom:10px}
+  .filters{padding-bottom:12px;gap:8px}
   main{padding:12px 0 32px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .card{border-radius:14px}
@@ -82,6 +88,10 @@ footer a{color:var(--blue);font-weight:500}
     </div>
     <div class="tools">
       <input id="q" type="search" placeholder="Поиск по бренду или модели" aria-label="Поиск по бренду или модели">
+    </div>
+    <div class="filters" role="group" aria-label="Фильтр каталога">
+      <button type="button" class="filter new" data-f="new" aria-pressed="false">Новинки</button>
+      <button type="button" class="filter sale-btn" data-f="sale" aria-pressed="false">Распродажа</button>
     </div>
   </div>
 </header>
@@ -260,13 +270,26 @@ function card(it){
   return h('article', {class:'card'}, media, body);
 }
 
+// Новинка: пост за последние NEW_DAYS дней или со словом «новинка / new / yangi» в подписи.
+const NEW_DAYS = 14;
+let filter = '';
+function isNewPost(p){
+  if (/новинк|\bnew\b|yangi/i.test(p.caption || '')) return true;
+  const t = Date.parse(p.posted_at);
+  return Number.isFinite(t) && Date.now() - t < NEW_DAYS * 864e5;
+}
+
 function render(){
   const q = $('#q').value.trim().toLowerCase();
-  const list = items.filter(it => !q || `${it.brand} ${it.model}`.toLowerCase().includes(q));
+  const list = items.filter(it => (!q || `${it.brand} ${it.model}`.toLowerCase().includes(q))
+    && (filter !== 'new' || it.isNew) && (filter !== 'sale' || it.sale));
   $('#grid').replaceChildren(...list.map(card));
   const st = $('#state');
   st.hidden = list.length > 0;
-  st.textContent = items.length ? 'Ничего не найдено. Сбросьте поиск.' : 'Пока нет моделей. Загляните позже.';
+  st.textContent = !items.length ? 'Пока нет моделей. Загляните позже.'
+    : filter === 'new' && !q ? 'Новинок пока нет.'
+    : filter === 'sale' && !q ? 'Сейчас нет моделей со скидкой.'
+    : 'Ничего не найдено. Сбросьте поиск.';
 }
 
 async function init(){
@@ -278,7 +301,7 @@ async function init(){
     const {posts, photos} = await loadData();
     const byAlbum = new Map();
     photos.forEach(p => { if (!byAlbum.has(p.album_id)) byAlbum.set(p.album_id, []); byAlbum.get(p.album_id).push(p.url); });
-    items = posts.filter(p => p.caption).map(p => ({...parseCaption(p.caption), photos: byAlbum.get(p.album_id) || [], album: p.album_id}))
+    items = posts.filter(p => p.caption).map(p => ({...parseCaption(p.caption), photos: byAlbum.get(p.album_id) || [], album: p.album_id, isNew: isNewPost(p)}))
       .filter(it => it.sizes && it.photos.length); // только посты с размерами и фото
     render();
   } catch (e) {
@@ -286,6 +309,11 @@ async function init(){
   }
 }
 $('#q').addEventListener('input', render);
+document.querySelectorAll('.filter').forEach(b => b.addEventListener('click', () => {
+  filter = filter === b.dataset.f ? '' : b.dataset.f; // повторное нажатие показывает всё
+  document.querySelectorAll('.filter').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.f === filter)));
+  render();
+}));
 init();
 </script>
 </body>
