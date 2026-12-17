@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import Anthropic from "npm:@anthropic-ai/sdk";
 
 // Бот для заказов.
 // Покупатель жмёт «Заказать» на сайте → открывается бот с параметром start.
@@ -15,6 +16,9 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 //   2. Открыть в браузере  <адрес функции>?setup=1  — бот подключится к этой функции.
 //   3. В группе с включёнными темами (бот — админ с правом «Управление темами»)
 //      написать /setup — бот запомнит группу.
+//   4. ИИ-ответы: админ группы пишет боту в личку  /setkey <ключ Claude API>.
+//      В теме покупателя: /ai_off — бот молчит, /ai_on — снова отвечает.
+//      Когда менеджер пишет в теме, ИИ замолкает для этого покупателя на 6 часов.
 
 // Токен: секрет TELEGRAM_BOT_TOKEN или строка bot_token в закрытой таблице bot_settings
 let TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
@@ -138,6 +142,107 @@ async function toTopic(group: string, u: Any, title: string, send: (topic: numbe
   return r;
 }
 
+
+/* ---------- ИИ-ответы ---------- */
+const AI_PAUSE_HOURS = 6;
+const DEFAULT_MODEL = "claude-opus-5-5";
+
+async function saveMsg(userId: number, role: "user" | "assistant", text: string) {
+  if (!text.trim()) return;
+  await db.from("order_messages").insert({ user_id: userId, role, text: text.slice(0, 4000) });
+}
+
+async function catalogText(): Promise<string> {
+  const { data } = await db.from("posts").select("album_id,caption,posted_at").order("posted_at", { ascending: false }).limit(100);
+  const rows: string[] = [];
+  for (const p of data ?? []) {
+    if (!p.caption) continue;
+    const link = /^https:\/\/t\.me\//.test(p.album_id) ? ` | пост: ${p.album_id}` : "";
+    rows.push(`- ${String(p.caption).replace(/\s+/g, " ").trim()}${link}`);
+  }
+  return rows.join("\n");
+}
+
+const SYSTEM = `Ты — вежливый консультант магазина детской и женской обуви Saidovs (обувь из Германии, доставка 10–15 дней).
+Ты переписываешься с покупателем в Telegram. Отвечай на языке покупателя (русский или узбекский), коротко: 1–4 предложения, без markdown.
+Опирайся только на каталог ниже. Цены в долларах. Диапазон вроде «19-27» — это размеры в наличии.
+Не выдумывай модели, размеры, цены, сроки и скидки, которых нет в каталоге.
+Если покупатель хочет оформить заказ, спрашивает про оплату, адрес, точную доставку, возврат, скидку, или ты не знаешь ответа —
+скажи, что менеджер скоро подключится, и в самом конце ответа добавь метку [MANAGER].
+Если сообщение не требует ответа (например, «ок», «спасибо»), ответь очень коротко.`;
+
+async function aiReply(group: string, u: Any) {
+  const { data: chat } = await db.from("order_chats").select("topic_id,ai_off,ai_paused_until").eq("user_id", u.id).maybeSingle();
+  if (!chat || chat.ai_off) return;
+  if (chat.ai_paused_until && new Date(chat.ai_paused_until) > new Date()) return;
+
+  const apiKey = Deno.env.get("ANTHROPIC_API_KEY") || (await getSetting("anthropic_key"));
+  if (!apiKey) return;
+  const model = (await getSetting("ai_model")) || DEFAULT_MODEL;
+
+  // История: последние 20 сообщений, по порядку, роли чередуются, начинается с покупателя
+  const { data: hist } = await db.from("order_messages").select("role,text").eq("user_id", u.id).order("id", { ascending: false }).limit(20);
+  const msgs: { role: "user" | "assistant"; content: string }[] = [];
+  for (const m of (hist ?? []).reverse()) {
+    const last = msgs[msgs.length - 1];
+    if (last && last.role === m.role) last.content += "\n" + m.text;
+    else msgs.push({ role: m.role, content: m.text });
+  }
+  while (msgs.length && msgs[0].role !== "user") msgs.shift();
+  if (!msgs.length || msgs[msgs.length - 1].role !== "user") return;
+
+  await tg("sendChatAction", { chat_id: u.id, action: "typing" });
+  const client = new Anthropic({ apiKey });
+  let text = "";
+  try {
+    // deno-lint-ignore no-explicit-any
+    const res: any = await client.beta.messages.create({
+      model,
+      max_tokens: 4000,
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      output_config: { effort: "low" },
+      cache_control: { type: "ephemeral" },
+      system: `${SYSTEM}\n\nКАТАЛОГ:\n${await catalogText()}`,
+      messages: msgs,
+    // deno-lint-ignore no-explicit-any
+    } as any);
+    if (res.stop_reason === "refusal") {
+      console.error("ai refusal", res.stop_details);
+    } else {
+      for (const b of res.content) if (b.type === "text") text += b.text;
+    }
+  } catch (e) {
+    if (e instanceof Anthropic.AuthenticationError) console.error("ai: неверный ключ Claude API");
+    else if (e instanceof Anthropic.RateLimitError) console.error("ai: лимит запросов");
+    else if (e instanceof Anthropic.APIError) console.error(`ai: ошибка API ${e.status}`, e.message);
+    else console.error("ai", e);
+    return;
+  }
+
+  const needManager = text.includes("[MANAGER]");
+  text = text.replace(/\[MANAGER\]/g, "").trim();
+  if (!text) {
+    await tg("sendMessage", { chat_id: group, message_thread_id: chat.topic_id, text: "🔔 Бот не смог ответить — ответьте покупателю сами." });
+    return;
+  }
+  const sent = await tg("sendMessage", { chat_id: u.id, text });
+  if (!sent.ok) return;
+  await saveMsg(u.id, "assistant", text);
+  await tg("sendMessage", {
+    chat_id: group,
+    message_thread_id: chat.topic_id,
+    parse_mode: "HTML",
+    text: `🤖 <i>Ответ бота:</i>\n${esc(text)}${needManager ? "\n\n🔔 <b>Нужен менеджер</b>" : ""}`,
+  });
+}
+
+async function isGroupAdmin(group: string | null, userId: number) {
+  if (!group) return false;
+  const m = await tg("getChatMember", { chat_id: group, user_id: userId });
+  return ["creator", "administrator"].includes(m.result?.status);
+}
+
 async function handleStart(group: string | null, msg: Any, payload: string) {
   const u = msg.from;
   if (!payload) {
@@ -191,6 +296,8 @@ async function handleStart(group: string | null, msg: Any, payload: string) {
     });
   });
 
+  await saveMsg(u.id, "user", `Оформляю заказ: ${product}${p?.size ? `, размер ${p.size}` : ""}${p?.price ? `, цена ${p.price}$` : ""}`);
+  await saveMsg(u.id, "assistant", "Спасибо! Заказ принят, менеджер скоро ответит.");
   await tg("sendMessage", {
     chat_id: u.id,
     parse_mode: "HTML",
@@ -202,12 +309,26 @@ async function handlePrivate(group: string | null, msg: Any) {
   const text: string = msg.text ?? "";
   const start = text.match(/^\/start(?:\s+(\S+))?/);
   if (start) return await handleStart(group, msg, start[1] ?? "");
-  if (!group) return;
   const u = msg.from;
+  const key = text.match(/^\/setkey\s+(\S+)/);
+  if (key) {
+    await tg("deleteMessage", { chat_id: u.id, message_id: msg.message_id });
+    if (!(await isGroupAdmin(group, u.id))) return;
+    await setSetting("anthropic_key", key[1]);
+    await tg("sendMessage", { chat_id: u.id, text: "✅ Ключ сохранён, сообщение с ключом удалено. Бот начнёт отвечать покупателям." });
+    return;
+  }
+  if (!group) return;
   const r = await toTopic(group, u, userName(u), (topic) =>
     tg("copyMessage", { chat_id: group, message_thread_id: topic, from_chat_id: u.id, message_id: msg.message_id }));
   if (!r?.ok) {
     await tg("sendMessage", { chat_id: u.id, text: "Не удалось передать сообщение, попробуйте ещё раз." });
+    return;
+  }
+  const said = msg.text ?? msg.caption ?? "";
+  if (said) {
+    await saveMsg(u.id, "user", said);
+    await aiReply(group, u);
   }
 }
 
@@ -237,7 +358,26 @@ async function handleGroup(group: string | null, msg: Any) {
 
   const { data } = await db.from("order_chats").select("user_id").eq("topic_id", msg.message_thread_id).maybeSingle();
   if (!data) return;
+
+  const cmd = text.match(/^\/ai_(on|off)(@\w+)?$/);
+  if (cmd) {
+    const on = cmd[1] === "on";
+    await db.from("order_chats").update({ ai_off: !on, ai_paused_until: null }).eq("user_id", data.user_id);
+    await tg("sendMessage", {
+      chat_id: chatId,
+      message_thread_id: msg.message_thread_id,
+      text: on ? "🤖 Бот снова отвечает этому покупателю." : "🤐 Бот больше не отвечает этому покупателю. Включить: /ai_on",
+    });
+    return;
+  }
+  if (text.startsWith("/")) return;
+
+  // Менеджер подключился — ИИ молчит несколько часов
+  await db.from("order_chats")
+    .update({ ai_paused_until: new Date(Date.now() + AI_PAUSE_HOURS * 3600e3).toISOString() })
+    .eq("user_id", data.user_id);
   const r = await tg("copyMessage", { chat_id: data.user_id, from_chat_id: chatId, message_id: msg.message_id });
+  if (r.ok) await saveMsg(data.user_id, "assistant", msg.text ?? msg.caption ?? "");
   if (!r.ok) {
     await tg("sendMessage", {
       chat_id: chatId,
@@ -276,16 +416,23 @@ Deno.serve(async (req: Request) => {
     return new Response("forbidden", { status: 403 });
   }
 
-  try {
-    const update = await req.json();
-    const msg = update.message;
-    if (msg?.chat && msg.from) {
-      const group = await getSetting("group_id");
-      if (msg.chat.type === "private") await handlePrivate(group, msg);
-      else if (msg.chat.type === "supergroup") await handleGroup(group, msg);
+  const update = await req.json().catch(() => ({}));
+  const work = (async () => {
+    try {
+      const msg = update.message;
+      if (msg?.chat && msg.from) {
+        const group = await getSetting("group_id");
+        if (msg.chat.type === "private") await handlePrivate(group, msg);
+        else if (msg.chat.type === "supergroup") await handleGroup(group, msg);
+      }
+    } catch (e) {
+      console.error(e);
     }
-  } catch (e) {
-    console.error(e);
-  }
+  })();
+  // Отвечаем Telegram сразу, а обработку (в т.ч. ИИ) доделываем в фоне
+  // deno-lint-ignore no-explicit-any
+  const rt = (globalThis as any).EdgeRuntime;
+  if (rt?.waitUntil) rt.waitUntil(work);
+  else await work;
   return json({ ok: true }); // всегда 200, иначе Telegram будет повторять
 });
