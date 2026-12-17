@@ -72,9 +72,9 @@ function parseCaption(text: string) {
 
 /* Параметр start: «saidovskids-8810-s24» или «msg-1797442301035-s24» */
 async function findProduct(payload: string) {
-  const m = payload.match(/^(.*?)(?:-s(\d{1,2}))?$/);
+  const m = payload.match(/^(.*?)(?:-s(\d{1,2}(?:_5)?))?$/);
   const ref = m?.[1] ?? "";
-  const size = m?.[2] ?? null;
+  const size = m?.[2] ? m[2].replace("_", ".") : null;
   if (!ref) return null;
   const candidates = [ref];
   const ch = ref.match(/^([A-Za-z][A-Za-z0-9_]{3,})-(\d+)$/);
