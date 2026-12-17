@@ -520,7 +520,7 @@ function card(it){
   const tme = (it.album || '').match(/^https:\/\/t\.me\/(\w+)\/(\d+)$/);
   const startRef = (tme ? `${tme[1]}-${tme[2]}` : (it.album || '')).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 59);
   const orderUrl = (msg, size) => CONFIG.BOT
-    ? `https://t.me/${CONFIG.BOT}?start=${startRef}${size && Number.isInteger(+size) ? `-s${size}` : ''}` // бот понимает только целые размеры; для 38,5 размер в ссылку не добавляем
+    ? `https://t.me/${CONFIG.BOT}?start=${startRef}${size ? `-s${String(size).replace('.', '_')}` : ''}` // половинка 38.5 передаётся как s38_5 (бот заказов v4 понимает)
     : `https://t.me/${CONFIG.TELEGRAM}?text=${encodeURIComponent(withRef(msg))}`;
   const ref = /^https?:\/\//.test(it.album || '') ? it.album : (it.photos[0]?.url || '');
   const baseMsg = t('hello', brand, it.model).trim();
