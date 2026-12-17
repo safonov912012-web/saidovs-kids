@@ -70,6 +70,23 @@ body.lb-open{overflow:hidden}
 .buy{display:block;text-align:center;text-decoration:none;background:var(--blue);color:#fff;font-weight:700;padding:12px 16px;border-radius:12px}
 .buy:hover{background:var(--navy)}
 .state{text-align:center;color:var(--muted);padding:48px 12px}
+.store{background:var(--card);border-top:1px solid var(--line);padding:28px 0}
+.store h2{margin:0 0 14px;font-size:clamp(22px,4vw,30px);font-weight:800;letter-spacing:-.01em}
+.store-grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start}
+.store-name{margin:0 0 6px;font-weight:800;font-size:18px}
+.hours{border-collapse:collapse;margin:0 0 14px}
+.hours td{padding:3px 0;vertical-align:top}
+.hours td:first-child{padding-right:14px;color:var(--muted)}
+.hours td:last-child{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.store-btns{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.store-btns a{display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px 16px;border-radius:12px}
+.btn-route{background:var(--blue);color:#fff}
+.btn-route:hover{background:var(--navy)}
+.btn-alt{border:2px solid var(--line);color:var(--navy);background:#fff}
+.store-contacts{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.store-contacts a{color:var(--blue);font-weight:600;text-decoration:none}
+.map{width:100%;aspect-ratio:4/3;max-height:460px;border:0;border-radius:16px;background:#EEF2FA;display:block}
+@media (max-width:760px){.store-grid{grid-template-columns:1fr}.map{aspect-ratio:1/1}}
 footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0;color:var(--muted);font-size:14px}
 footer a{color:var(--blue);font-weight:500}
 @media (prefers-reduced-motion:no-preference){.gallery{scroll-behavior:smooth}}
@@ -135,6 +152,27 @@ footer a{color:var(--blue);font-weight:500}
   <div class="lb-track" id="lb-track"></div>
   <span class="lb-count" id="lb-count"></span>
 </div>
+<section class="store" id="store">
+  <div class="wrap">
+    <h2 data-i18n="storeTitle">Наш магазин</h2>
+    <div class="store-grid">
+      <div>
+        <p class="store-name">SAIDOVS STORE</p>
+        <table class="hours"><tbody>
+          <tr><td data-i18n="daily">Каждый день</td><td>12:00 – 00:00</td></tr>
+          <tr><td data-i18n="friday">Пятница</td><td>15:00 – 00:00</td></tr>
+        </tbody></table>
+        <div class="store-btns">
+          <a id="route" class="btn-route" target="_blank" rel="noopener" data-i18n="route">Проложить маршрут</a>
+          <a id="gmaps" class="btn-alt" target="_blank" rel="noopener" data-i18n="gmaps">Открыть в Google Картах</a>
+          <a id="ymaps" class="btn-alt" target="_blank" rel="noopener" data-i18n="ymaps">Открыть в Яндекс Картах</a>
+        </div>
+        <ul class="store-contacts" id="store-contacts"></ul>
+      </div>
+      <iframe id="map" class="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="SAIDOVS STORE"></iframe>
+    </div>
+  </div>
+</section>
 <footer>
   <div class="wrap"><span data-i18n="contacts">Заказы и вопросы:</span> <a id="tg" href="#"></a></div>
 </footer>
@@ -146,7 +184,12 @@ const CONFIG = {
   SUPABASE_KEY: 'sb_publishable_LZsqcui15q0LImZywBRyEw_DFtrC2RQ',
   TELEGRAM: 'saidovs_kids1',
   BOT: 'ilya22091991bot', // имя бота для заказов без @, например 'saidovs_order_bot'. Пусто — заказ идёт в личку TELEGRAM
-  DELIVERY_DAYS: '10–15'
+  DELIVERY_DAYS: '10–15',
+  // Магазин на карте: координаты точки SAIDOVS STORE (плюс-код 75CG+QRG, Ташкент).
+  STORE_LAT: 41.271937, STORE_LON: 69.177078,
+  STORE_LINK: 'https://maps.app.goo.gl/zqwSs8d5Qtx44njC7',
+  PHONE: '',      // телефон магазина, например '+998 90 123 45 67'. Пусто — не показывается
+  INSTAGRAM: ''   // Instagram без @. Пусто — не показывается
 };
 
 /* ---------- языки ---------- */
@@ -164,7 +207,9 @@ const I18N = {
     soon: 'Фото скоро появятся', order: 'Заказать в Telegram', pickSize: 'Выберите размер',
     sizes: (a, b) => `Размеры ${a}–${b}`, size: s => `Размер ${s}`, askSizes: 'Размеры уточняйте',
     hello: (b, m) => `Здравствуйте! Интересует ${b} ${m}`, sizeMsg: s => `размер ${s}`,
-    watch: 'Смотреть видео в Telegram', close: 'Закрыть', zoom: 'Открыть фото на весь экран'
+    watch: 'Смотреть видео в Telegram', close: 'Закрыть', zoom: 'Открыть фото на весь экран',
+    storeTitle: 'Наш магазин', daily: 'Каждый день', friday: 'Пятница', route: 'Проложить маршрут',
+    gmaps: 'Открыть в Google Картах', ymaps: 'Открыть в Яндекс Картах', phone: 'Телефон', mapTitle: 'Карта: SAIDOVS STORE'
   },
   uz: {
     title: 'Saidovs_women: Germaniyadan bolalar va ayollar poyabzali',
@@ -179,7 +224,9 @@ const I18N = {
     soon: 'Rasmlar tez orada qo‘shiladi', order: 'Buyurtma berish', pickSize: 'O‘lchamni tanlang',
     sizes: (a, b) => `O‘lchamlar ${a}–${b}`, size: s => `O‘lcham ${s}`, askSizes: 'O‘lchamlarni so‘rang',
     hello: (b, m) => `Assalomu alaykum! ${b} ${m} qiziqtiryapti`, sizeMsg: s => `o‘lcham ${s}`,
-    watch: 'Videoni Telegramda ko‘rish', close: 'Yopish', zoom: 'Rasmni to‘liq ekranda ochish'
+    watch: 'Videoni Telegramda ko‘rish', close: 'Yopish', zoom: 'Rasmni to‘liq ekranda ochish',
+    storeTitle: 'Bizning do‘kon', daily: 'Har kuni', friday: 'Juma', route: 'Yo‘nalish olish',
+    gmaps: 'Google Xaritada ochish', ymaps: 'Yandex Xaritada ochish', phone: 'Telefon', mapTitle: 'Xarita: SAIDOVS STORE'
   },
   en: {
     title: 'Saidovs_women: Kids’ and women’s shoes from Germany',
@@ -194,7 +241,9 @@ const I18N = {
     soon: 'Photos coming soon', order: 'Order now', pickSize: 'Choose a size',
     sizes: (a, b) => `Sizes ${a}–${b}`, size: s => `Size ${s}`, askSizes: 'Ask about sizes',
     hello: (b, m) => `Hello! I’m interested in ${b} ${m}`, sizeMsg: s => `size ${s}`,
-    watch: 'Watch the video on Telegram', close: 'Close', zoom: 'Open photo full screen'
+    watch: 'Watch the video on Telegram', close: 'Close', zoom: 'Open photo full screen',
+    storeTitle: 'Our store', daily: 'Every day', friday: 'Friday', route: 'Get directions',
+    gmaps: 'Open in Google Maps', ymaps: 'Open in Yandex Maps', phone: 'Phone', mapTitle: 'Map: SAIDOVS STORE'
   }
 };
 const savedLang = (() => { try { return localStorage.getItem('lang'); } catch { return null; } })();
@@ -210,7 +259,29 @@ function applyLang(){
   document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
   document.querySelectorAll('[data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); e.setAttribute('aria-label', t(e.dataset.i18nPh)); });
   document.querySelectorAll('[data-i18n-aria]').forEach(e => e.setAttribute('aria-label', t(e.dataset.i18nAria)));
+  setupStore();
   if (loadState === 'ready') render(); else $('#state').textContent = t(loadState);
+}
+function setupStore(){
+  const {STORE_LAT: la, STORE_LON: lo} = CONFIG, pt = `${la},${lo}`;
+  const src = `https://maps.google.com/maps?q=${pt}&z=15&hl=${lang}&output=embed`;
+  const map = $('#map');
+  if (map.getAttribute('src') !== src) map.src = src;
+  map.title = t('mapTitle');
+  $('#route').href = `https://www.google.com/maps/dir/?api=1&destination=${pt}`;
+  $('#gmaps').href = CONFIG.STORE_LINK || `https://www.google.com/maps/search/?api=1&query=${pt}`;
+  $('#ymaps').href = `https://yandex.uz/maps/?pt=${lo},${la}&z=16&l=map&rtext=~${pt}&rtt=auto`;
+  const ul = $('#store-contacts'); ul.textContent = '';
+  const add = (label, href, text) => {
+    const li = document.createElement('li');
+    li.append(label + ': ');
+    const a = document.createElement('a'); a.href = href; a.textContent = text;
+    if (!href.startsWith('tel:')) { a.target = '_blank'; a.rel = 'noopener'; }
+    li.append(a); ul.append(li);
+  };
+  if (CONFIG.PHONE) add(t('phone'), 'tel:' + CONFIG.PHONE.replace(/[^\d+]/g, ''), CONFIG.PHONE);
+  add('Telegram', `https://t.me/${CONFIG.TELEGRAM}`, '@' + CONFIG.TELEGRAM);
+  if (CONFIG.INSTAGRAM) add('Instagram', `https://instagram.com/${CONFIG.INSTAGRAM}`, '@' + CONFIG.INSTAGRAM);
 }
 
 /* ---------- helpers ---------- */
