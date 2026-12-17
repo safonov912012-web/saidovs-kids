@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<link rel="icon" type="image/png" href="favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -18,14 +19,15 @@ body{margin:0;background:var(--paper);color:var(--navy);line-height:1.5}
 .stripes{height:8px;background:linear-gradient(90deg,var(--navy) 0 25%,var(--yellow) 25% 50%,var(--red) 50% 75%,var(--blue) 75%)}
 header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;transition:box-shadow .2s}
 header.compact{box-shadow:0 4px 14px rgba(19,38,75,.12)}
-header.compact .top{padding:10px 0 8px;align-items:center}
+header.compact .top{padding:8px 0 8px;gap:8px}
 header.compact h1{font-size:24px}
 header.compact .sub,header.compact .lang label{display:none}
+header.compact .lang select{padding:4px 10px}
+header.compact .burger{height:38px}
 header.compact .tools{padding-bottom:8px}
 header.compact .filters{padding-bottom:10px}
 header.compact .filter{padding:8px 10px;font-size:15px}
-.side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none;position:relative}
-header.compact .side{flex-direction:row;align-items:center}
+.side{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative}
 .burger{width:48px;height:44px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;display:grid;place-content:center;gap:5px;padding:0}
 .burger span{display:block;width:24px;height:3px;border-radius:2px;background:var(--navy);transition:transform .2s,opacity .2s}
 .burger[aria-expanded="true"] span:nth-child(1){transform:translateY(8px) rotate(45deg)}
@@ -36,13 +38,15 @@ header.compact .side{flex-direction:row;align-items:center}
 .menu a,.menu button{font:inherit;font-size:16px;font-weight:600;color:var(--navy);text-decoration:none;text-align:left;background:none;border:0;padding:12px 14px;border-radius:10px;cursor:pointer}
 .menu a:hover,.menu button:hover{background:var(--paper)}
 .wrap{max-width:1280px;margin:0 auto;padding:0 20px}
-.top{padding:20px 0 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.lang{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+.top{padding:18px 0 14px;display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.brandbox{text-align:center}
+h1 .logo{width:1.15em;height:1.15em;flex:none}
+.lang{display:flex;align-items:center;gap:8px;flex:none}
 .lang label{color:var(--muted);font-size:13px}
 .lang select{font:inherit;font-size:15px;font-weight:600;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);cursor:pointer}
 .lang select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-h1{margin:0;font-size:clamp(28px,6vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
-.sub{margin:6px 0 0;color:var(--muted);max-width:52ch}
+h1{margin:0;font-size:clamp(28px,6vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.1;display:flex;align-items:center;justify-content:center;gap:.3em}
+.sub{margin:6px auto 0;color:var(--muted);max-width:52ch}
 .tools{display:flex;gap:10px;flex-wrap:wrap;padding:0 0 18px}
 .tools input{font:inherit;font-size:16px;padding:11px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--navy);min-width:0;flex:1 1 220px}
 .tools input:focus-visible,.card-size:focus-visible,a:focus-visible,button:focus-visible,.gallery:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -112,6 +116,7 @@ footer a{color:var(--blue);font-weight:500}
 @media (max-width:640px){
   .wrap{padding:0 10px}
   .top{padding:14px 0 12px}
+  .lang label{font-size:15px}
   .tools{padding-bottom:10px}
   .filters{padding-bottom:12px;gap:8px}
   main{padding:12px 0 32px}
@@ -138,8 +143,8 @@ footer a{color:var(--blue);font-weight:500}
   <div class="stripes"></div>
   <div class="wrap">
     <div class="top">
-      <div>
-        <h1>Saidovs_Women</h1>
+      <div class="brandbox">
+        <h1><img class="logo" src="logo.png" alt="" width="256" height="256">Saidovs_Women</h1>
         <p class="sub" id="sub"></p>
       </div>
       <div class="side">
