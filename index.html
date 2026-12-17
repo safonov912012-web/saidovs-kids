@@ -18,7 +18,11 @@ body{margin:0;background:var(--paper);color:var(--navy);line-height:1.5}
 .stripes{height:8px;background:linear-gradient(90deg,var(--navy) 0 25%,var(--yellow) 25% 50%,var(--red) 50% 75%,var(--blue) 75%)}
 header{background:var(--card);border-bottom:1px solid var(--line)}
 .wrap{max-width:1280px;margin:0 auto;padding:0 20px}
-.top{padding:20px 0 16px}
+.top{padding:20px 0 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.lang{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+.lang label{color:var(--muted);font-size:13px}
+.lang select{font:inherit;font-size:15px;font-weight:600;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);cursor:pointer}
+.lang select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 h1{margin:0;font-size:clamp(28px,6vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .sub{margin:6px 0 0;color:var(--muted);max-width:52ch}
 .tools{display:flex;gap:10px;flex-wrap:wrap;padding:0 0 18px}
@@ -83,25 +87,35 @@ footer a{color:var(--blue);font-weight:500}
 <header>
   <div class="wrap">
     <div class="top">
-      <h1>Saidovs_Women</h1>
-      <p class="sub" id="sub"></p>
+      <div>
+        <h1>Saidovs_Women</h1>
+        <p class="sub" id="sub"></p>
+      </div>
+      <div class="lang">
+        <label for="lang">Language:</label>
+        <select id="lang">
+          <option value="ru">Русский</option>
+          <option value="uz">O‘zbekcha</option>
+          <option value="en">English</option>
+        </select>
+      </div>
     </div>
     <div class="tools">
-      <input id="q" type="search" placeholder="Поиск по бренду или модели" aria-label="Поиск по бренду или модели">
+      <input id="q" type="search" placeholder="Поиск по бренду или модели" aria-label="Поиск по бренду или модели" data-i18n-ph="search">
     </div>
-    <div class="filters" role="group" aria-label="Фильтр каталога">
-      <button type="button" class="filter new" data-f="new" aria-pressed="false">Новинки</button>
-      <button type="button" class="filter sale-btn" data-f="sale" aria-pressed="false">Распродажа</button>
+    <div class="filters" role="group" aria-label="Фильтр каталога" data-i18n-aria="filters">
+      <button type="button" class="filter new" data-f="new" aria-pressed="false" data-i18n="new">Новинки</button>
+      <button type="button" class="filter sale-btn" data-f="sale" aria-pressed="false" data-i18n="sale">Распродажа</button>
     </div>
   </div>
 </header>
 <main class="wrap">
-  <div id="demo" class="notice" hidden>Сейчас показаны примеры. Чтобы подключить ваш канал, впишите адрес и ключ Supabase в блок CONFIG в начале скрипта.</div>
+  <div id="demo" class="notice" hidden data-i18n="demo">Сейчас показаны примеры. Чтобы подключить ваш канал, впишите адрес и ключ Supabase в блок CONFIG в начале скрипта.</div>
   <div id="grid" class="grid" aria-live="polite"></div>
   <p id="state" class="state">Загружаем каталог…</p>
 </main>
 <footer>
-  <div class="wrap">Заказы и вопросы: <a id="tg" href="#"></a></div>
+  <div class="wrap"><span data-i18n="contacts">Заказы и вопросы:</span> <a id="tg" href="#"></a></div>
 </footer>
 
 <script>
@@ -111,8 +125,69 @@ const CONFIG = {
   SUPABASE_KEY: 'sb_publishable_LZsqcui15q0LImZywBRyEw_DFtrC2RQ',
   TELEGRAM: 'saidovs_kids1',
   BOT: 'ilya22091991bot', // имя бота для заказов без @, например 'saidovs_order_bot'. Пусто — заказ идёт в личку TELEGRAM
-  DELIVERY: '10–15 дней'
+  DELIVERY_DAYS: '10–15'
 };
+
+/* ---------- языки ---------- */
+const I18N = {
+  ru: {
+    title: 'Saidovs_women: Детская и женская обувь из Германии',
+    sub: d => `Детская и женская обувь из Германии. Доставка ${d} дней.`,
+    search: 'Поиск по бренду или модели', filters: 'Фильтр каталога',
+    new: 'Новинки', sale: 'Распродажа', contacts: 'Заказы и вопросы:',
+    demo: 'Сейчас показаны примеры. Чтобы подключить ваш канал, впишите адрес и ключ Supabase в блок CONFIG в начале скрипта.',
+    loading: 'Загружаем каталог…', loadError: 'Не удалось загрузить каталог. Обновите страницу.',
+    empty: 'Пока нет моделей. Загляните позже.', noNew: 'Новинок пока нет.',
+    noSale: 'Сейчас нет моделей со скидкой.', notFound: 'Ничего не найдено. Сбросьте поиск.',
+    noName: 'Без названия', photos: 'Фото', photo: 'фото', prev: 'Предыдущее фото', next: 'Следующее фото',
+    soon: 'Фото скоро появятся', order: 'Заказать в Telegram', pickSize: 'Выберите размер',
+    sizes: (a, b) => `Размеры ${a}–${b}`, size: s => `Размер ${s}`, askSizes: 'Размеры уточняйте',
+    hello: (b, m) => `Здравствуйте! Интересует ${b} ${m}`, sizeMsg: s => `размер ${s}`
+  },
+  uz: {
+    title: 'Saidovs_women: Germaniyadan bolalar va ayollar poyabzali',
+    sub: d => `Germaniyadan bolalar va ayollar poyabzali. Yetkazib berish ${d} kun.`,
+    search: 'Brend yoki model bo‘yicha qidirish', filters: 'Katalog filtri',
+    new: 'Yangi', sale: 'Chegirma', contacts: 'Buyurtma va savollar:',
+    demo: 'Hozir namunalar ko‘rsatilmoqda. Kanalingizni ulash uchun skript boshidagi CONFIG blokiga Supabase manzili va kalitini yozing.',
+    loading: 'Katalog yuklanmoqda…', loadError: 'Katalogni yuklab bo‘lmadi. Sahifani yangilang.',
+    empty: 'Hozircha modellar yo‘q. Keyinroq kiring.', noNew: 'Hozircha yangi modellar yo‘q.',
+    noSale: 'Hozir chegirmadagi modellar yo‘q.', notFound: 'Hech narsa topilmadi. Qidiruvni tozalang.',
+    noName: 'Nomsiz', photos: 'Rasmlar', photo: 'rasm', prev: 'Oldingi rasm', next: 'Keyingi rasm',
+    soon: 'Rasmlar tez orada qo‘shiladi', order: 'Telegramda buyurtma berish', pickSize: 'O‘lchamni tanlang',
+    sizes: (a, b) => `O‘lchamlar ${a}–${b}`, size: s => `O‘lcham ${s}`, askSizes: 'O‘lchamlarni so‘rang',
+    hello: (b, m) => `Assalomu alaykum! ${b} ${m} qiziqtiryapti`, sizeMsg: s => `o‘lcham ${s}`
+  },
+  en: {
+    title: 'Saidovs_women: Kids’ and women’s shoes from Germany',
+    sub: d => `Kids’ and women’s shoes from Germany. Delivery in ${d} days.`,
+    search: 'Search by brand or model', filters: 'Catalog filter',
+    new: 'New', sale: 'Sale', contacts: 'Orders and questions:',
+    demo: 'These are sample items. To connect your channel, enter the Supabase URL and key in the CONFIG block at the top of the script.',
+    loading: 'Loading catalog…', loadError: 'Couldn’t load the catalog. Please refresh the page.',
+    empty: 'No models yet. Check back later.', noNew: 'No new arrivals yet.',
+    noSale: 'No discounted models right now.', notFound: 'Nothing found. Clear the search.',
+    noName: 'Untitled', photos: 'Photos', photo: 'photo', prev: 'Previous photo', next: 'Next photo',
+    soon: 'Photos coming soon', order: 'Order on Telegram', pickSize: 'Choose a size',
+    sizes: (a, b) => `Sizes ${a}–${b}`, size: s => `Size ${s}`, askSizes: 'Ask about sizes',
+    hello: (b, m) => `Hello! I’m interested in ${b} ${m}`, sizeMsg: s => `size ${s}`
+  }
+};
+const savedLang = (() => { try { return localStorage.getItem('lang'); } catch { return null; } })();
+const urlLang = new URLSearchParams(location.search).get('lang');
+let lang = [urlLang, savedLang, (navigator.language || '').slice(0, 2)].find(l => l && I18N[l]) || 'ru';
+const t = (k, ...a) => { const v = I18N[lang][k] ?? I18N.ru[k]; return typeof v === 'function' ? v(...a) : v; };
+let loadState = 'loading';
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.title = t('title');
+  $('#lang').value = lang;
+  $('#sub').textContent = t('sub', CONFIG.DELIVERY_DAYS);
+  document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); e.setAttribute('aria-label', t(e.dataset.i18nPh)); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(e => e.setAttribute('aria-label', t(e.dataset.i18nAria)));
+  if (loadState === 'ready') render(); else $('#state').textContent = t(loadState);
+}
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -136,7 +211,7 @@ function parseCaption(text){
   const price = clean.match(/(\d+(?:[.,]\d+)?)\s*\$/);
   const sz = clean.match(/(\d{2})\s*[-–—]\s*(\d{2})/);
   return {
-    brand: title[0] || 'Без названия',
+    brand: title[0] || '',
     model: title[1] || '',
     price: price ? price[1] : null,
     sizes: sz ? [+sz[1], +sz[2]] : null,
@@ -202,10 +277,11 @@ function photo(url, alt){
 
 function card(it){
   const n = it.photos.length;
+  const brand = it.brand || t('noName');
   const media = h('div', {class:'media'});
   if (n){
-    const g = h('div', {class:'gallery', tabindex:'0', 'aria-label':`Фото: ${it.brand} ${it.model}`},
-      it.photos.map((url, i) => photo(url, `${it.brand} ${it.model}, фото ${i+1}`)));
+    const g = h('div', {class:'gallery', tabindex:'0', 'aria-label':`${t('photos')}: ${brand} ${it.model}`},
+      it.photos.map((url, i) => photo(url, `${brand} ${it.model}, ${t('photo')} ${i+1}`)));
     const count = h('span', {class:'count', text:`1 / ${n}`});
     g.addEventListener('scroll', () => {
       count.textContent = `${Math.round(g.scrollLeft / g.clientWidth) + 1} / ${n}`;
@@ -217,10 +293,10 @@ function card(it){
         b.addEventListener('click', () => g.scrollBy({left: dir * g.clientWidth, behavior:'smooth'}));
         return b;
       };
-      media.append(mk('prev','Предыдущее фото','‹',-1), mk('next','Следующее фото','›',1));
+      media.append(mk('prev',t('prev'),'‹',-1), mk('next',t('next'),'›',1));
     }
   } else {
-    media.append(h('div', {class:'nophoto', text:'Фото скоро появятся'}));
+    media.append(h('div', {class:'nophoto', text:t('soon')}));
   }
   if (it.sale) media.append(h('span', {class:'sale', text:'SALE'}));
   if (it.price) media.append(h('div', {class:'price', text:`${it.price}$`}));
@@ -232,38 +308,38 @@ function card(it){
     ? `https://t.me/${CONFIG.BOT}?start=${startRef}${size ? `-s${size}` : ''}`
     : `https://t.me/${CONFIG.TELEGRAM}?text=${encodeURIComponent(withRef(msg))}`;
   const ref = /^https?:\/\//.test(it.album || '') ? it.album : (it.photos[0] || '');
-  const baseMsg = `Здравствуйте! Интересует ${it.brand} ${it.model}`.trim();
+  const baseMsg = t('hello', brand, it.model).trim();
   const withRef = m => ref ? `${m}\n${ref}` : m;
   const buy = h('a', {
     class:'buy',
     href:orderUrl(baseMsg),
     target:'_blank',
     rel:'noopener',
-    text:'Заказать в Telegram'
+    text:t('order')
   });
 
   const actions = h('div', {class:'card-actions'});
   let sizeInfo = null;
 
   if (it.sizes){
-    const sel = h('select', {class:'card-size', 'aria-label':'Выберите размер'},
-      h('option', {value:'', text:`Размеры ${it.sizes[0]}–${it.sizes[1]}`}));
+    const sel = h('select', {class:'card-size', 'aria-label':t('pickSize')},
+      h('option', {value:'', text:t('sizes', it.sizes[0], it.sizes[1])}));
     for (let s = it.sizes[0]; s <= it.sizes[1]; s++){
-      sel.append(h('option', {value:s, text:`Размер ${s}`}));
+      sel.append(h('option', {value:s, text:t('size', s)}));
     }
     sel.addEventListener('change', () => {
-      const fullMsg = sel.value ? `${baseMsg}, размер ${sel.value}` : baseMsg;
+      const fullMsg = sel.value ? `${baseMsg}, ${t('sizeMsg', sel.value)}` : baseMsg;
       buy.href = orderUrl(fullMsg, sel.value);
     });
     actions.append(sel);
   } else {
-    sizeInfo = h('p', {class:'sizes', text:'Размеры уточняйте'});
+    sizeInfo = h('p', {class:'sizes', text:t('askSizes')});
   }
 
   actions.append(buy);
 
   const body = h('div', {class:'body'},
-    h('p', {class:'brand', text:it.brand}),
+    h('p', {class:'brand', text:brand}),
     it.model ? h('h2', {class:'model', text:it.model}) : null,
     sizeInfo,
     actions);
@@ -286,14 +362,14 @@ function render(){
   $('#grid').replaceChildren(...list.map(card));
   const st = $('#state');
   st.hidden = list.length > 0;
-  st.textContent = !items.length ? 'Пока нет моделей. Загляните позже.'
-    : filter === 'new' && !q ? 'Новинок пока нет.'
-    : filter === 'sale' && !q ? 'Сейчас нет моделей со скидкой.'
-    : 'Ничего не найдено. Сбросьте поиск.';
+  st.textContent = t(!items.length ? 'empty'
+    : filter === 'new' && !q ? 'noNew'
+    : filter === 'sale' && !q ? 'noSale'
+    : 'notFound');
 }
 
 async function init(){
-  $('#sub').textContent = `Детская и женская обувь из Германии. Доставка ${CONFIG.DELIVERY}.`;
+  applyLang();
   const tg = $('#tg');
   tg.href = `https://t.me/${CONFIG.TELEGRAM}`;
   tg.textContent = '@' + CONFIG.TELEGRAM;
@@ -303,12 +379,19 @@ async function init(){
     photos.forEach(p => { if (!byAlbum.has(p.album_id)) byAlbum.set(p.album_id, []); byAlbum.get(p.album_id).push(p.url); });
     items = posts.filter(p => p.caption).map(p => ({...parseCaption(p.caption), photos: byAlbum.get(p.album_id) || [], album: p.album_id, isNew: isNewPost(p)}))
       .filter(it => it.sizes && it.photos.length); // только посты с размерами и фото
+    loadState = 'ready';
     render();
   } catch (e) {
-    $('#state').textContent = 'Не удалось загрузить каталог. Обновите страницу.';
+    loadState = 'loadError';
+    $('#state').textContent = t('loadError');
   }
 }
 $('#q').addEventListener('input', render);
+$('#lang').addEventListener('change', e => {
+  lang = e.target.value;
+  try { localStorage.setItem('lang', lang); } catch {}
+  applyLang();
+});
 document.querySelectorAll('.filter').forEach(b => b.addEventListener('click', () => {
   filter = filter === b.dataset.f ? '' : b.dataset.f; // повторное нажатие показывает всё
   document.querySelectorAll('.filter').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.f === filter)));
