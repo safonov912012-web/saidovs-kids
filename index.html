@@ -238,7 +238,7 @@ const I18N = {
     noSale: 'Сейчас нет моделей со скидкой.', notFound: 'Ничего не найдено. Сбросьте поиск.',
     noName: 'Без названия', photos: 'Фото', photo: 'фото', prev: 'Предыдущее фото', next: 'Следующее фото',
     soon: 'Фото скоро появятся', order: 'Заказать в Telegram', pickSize: 'Выберите размер',
-    sizes: (a, b) => `Размеры ${a}–${b}`, size: s => `Размер ${s}`, askSizes: 'Размеры уточняйте',
+    sizes: list => `Размеры ${list}`, size: s => `Размер ${s}`, askSizes: 'Размеры уточняйте',
     hello: (b, m) => `Здравствуйте! Интересует ${b} ${m}`, sizeMsg: s => `размер ${s}`,
     watch: 'Смотреть видео в Telegram', close: 'Закрыть', zoom: 'Открыть фото на весь экран',
     storeTitle: 'Наш магазин', menu: 'Меню', all: 'Все модели', writeUs: 'Написать в Telegram', daily: 'Каждый день', friday: 'Пятница', route: 'Проложить маршрут',
@@ -255,7 +255,7 @@ const I18N = {
     noSale: 'Hozir chegirmadagi modellar yo‘q.', notFound: 'Hech narsa topilmadi. Qidiruvni tozalang.',
     noName: 'Nomsiz', photos: 'Rasmlar', photo: 'rasm', prev: 'Oldingi rasm', next: 'Keyingi rasm',
     soon: 'Rasmlar tez orada qo‘shiladi', order: 'Buyurtma berish', pickSize: 'O‘lchamni tanlang',
-    sizes: (a, b) => `O‘lchamlar ${a}–${b}`, size: s => `O‘lcham ${s}`, askSizes: 'O‘lchamlarni so‘rang',
+    sizes: list => `O‘lchamlar ${list}`, size: s => `O‘lcham ${s}`, askSizes: 'O‘lchamlarni so‘rang',
     hello: (b, m) => `Assalomu alaykum! ${b} ${m} qiziqtiryapti`, sizeMsg: s => `o‘lcham ${s}`,
     watch: 'Videoni Telegramda ko‘rish', close: 'Yopish', zoom: 'Rasmni to‘liq ekranda ochish',
     storeTitle: 'Bizning do‘kon', menu: 'Menyu', all: 'Barcha modellar', writeUs: 'Telegramda yozish', daily: 'Har kuni', friday: 'Juma', route: 'Yo‘nalish olish',
@@ -272,7 +272,7 @@ const I18N = {
     noSale: 'No discounted models right now.', notFound: 'Nothing found. Clear the search.',
     noName: 'Untitled', photos: 'Photos', photo: 'photo', prev: 'Previous photo', next: 'Next photo',
     soon: 'Photos coming soon', order: 'Order now', pickSize: 'Choose a size',
-    sizes: (a, b) => `Sizes ${a}–${b}`, size: s => `Size ${s}`, askSizes: 'Ask about sizes',
+    sizes: list => `Sizes ${list}`, size: s => `Size ${s}`, askSizes: 'Ask about sizes',
     hello: (b, m) => `Hello! I’m interested in ${b} ${m}`, sizeMsg: s => `size ${s}`,
     watch: 'Watch the video on Telegram', close: 'Close', zoom: 'Open photo full screen',
     storeTitle: 'Our store', menu: 'Menu', all: 'All models', writeUs: 'Message us on Telegram', daily: 'Every day', friday: 'Friday', route: 'Get directions',
@@ -337,14 +337,54 @@ function parseCaption(text){
   const skip = /размер|заказ|доставк|\$|sale|скидк|@|\+\d/i;
   const title = lines.filter(l => !skip.test(l));
   const price = clean.match(/(\d+(?:[.,]\d+)?)\s*\$/);
-  const sz = clean.match(/(\d{2})\s*[-–—]\s*(\d{2})/);
   return {
     brand: title[0] || '',
     model: title[1] || '',
     price: price ? price[1] : null,
-    sizes: sz ? [+sz[1], +sz[2]] : null,
+    sizes: parseSizes(clean),
     sale: /sale|скидк|chegirma/i.test(clean)
   };
+}
+
+/* Размеры из подписи: строка вида «35-41, 43 размеры» или «36-43 размеры есть».
+   Возвращает список размеров по возрастанию (диапазон «35-41» раскрывается по одному размеру,
+   одиночные размеры, в том числе 38.5, берутся как есть) или null, если размеров нет. */
+function parseSizes(clean){
+  const num = '\\d{2}(?:[.,]5)?(?!\\d)';
+  const token = new RegExp(`(?<!\\d)(${num})(?:\\s*[-–—]\\s*(${num}))?`, 'g');
+  const line = clean.split('\n').find(l => /размер/i.test(l) && /\d{2}/.test(l));
+  const set = new Set();
+  const ok = s => s >= 10 && s <= 60; // обувные размеры; отсекает телефоны и прочие числа
+  const add = (a, b) => {
+    const x = parseFloat(String(a).replace(',', '.'));
+    if (b === undefined){ if (ok(x)) set.add(x); return; }
+    const y = parseFloat(String(b).replace(',', '.'));
+    for (let s = Math.ceil(Math.min(x, y)); s <= Math.max(x, y); s++) if (ok(s)) set.add(s);
+  };
+  if (line){
+    for (const m of line.replace(/размер\S*|есть/gi, ' ').matchAll(token)) add(m[1], m[2]);
+  }
+  if (!set.size){
+    // Запасной вариант, как раньше: первый диапазон «35-42» в любом месте подписи.
+    const sz = clean.match(/(?<!\d)(\d{2})\s*[-–—]\s*(\d{2})(?!\d)/);
+    if (sz && +sz[1] <= +sz[2] && +sz[2] - +sz[1] <= 30) add(sz[1], sz[2]);
+  }
+  return set.size ? [...set].sort((a, b) => a - b) : null;
+}
+
+/* Список размеров для показа: подряд идущие целые сливаются в диапазон («35–41, 43»);
+   если есть половинки, перечисляем все размеры через запятую. */
+function formatSizes(list){
+  const fmt = s => String(s).replace('.', ',');
+  if (list.some(s => !Number.isInteger(s))) return list.map(fmt).join(', ');
+  const parts = [];
+  for (let i = 0; i < list.length;){
+    let j = i;
+    while (j + 1 < list.length && list[j + 1] === list[j] + 1) j++;
+    parts.push(j - i >= 2 ? `${list[i]}–${list[j]}` : list.slice(i, j + 1).join(', '));
+    i = j + 1;
+  }
+  return parts.join(', ');
 }
 
 /* ---------- данные ---------- */
@@ -480,7 +520,7 @@ function card(it){
   const tme = (it.album || '').match(/^https:\/\/t\.me\/(\w+)\/(\d+)$/);
   const startRef = (tme ? `${tme[1]}-${tme[2]}` : (it.album || '')).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 59);
   const orderUrl = (msg, size) => CONFIG.BOT
-    ? `https://t.me/${CONFIG.BOT}?start=${startRef}${size ? `-s${size}` : ''}`
+    ? `https://t.me/${CONFIG.BOT}?start=${startRef}${size && Number.isInteger(+size) ? `-s${size}` : ''}` // бот понимает только целые размеры; для 38,5 размер в ссылку не добавляем
     : `https://t.me/${CONFIG.TELEGRAM}?text=${encodeURIComponent(withRef(msg))}`;
   const ref = /^https?:\/\//.test(it.album || '') ? it.album : (it.photos[0]?.url || '');
   const baseMsg = t('hello', brand, it.model).trim();
@@ -498,9 +538,9 @@ function card(it){
 
   if (it.sizes){
     const sel = h('select', {class:'card-size', 'aria-label':t('pickSize')},
-      h('option', {value:'', text:t('sizes', it.sizes[0], it.sizes[1])}));
-    for (let s = it.sizes[0]; s <= it.sizes[1]; s++){
-      sel.append(h('option', {value:s, text:t('size', s)}));
+      h('option', {value:'', text:t('sizes', formatSizes(it.sizes))}));
+    for (const s of it.sizes){
+      sel.append(h('option', {value:s, text:t('size', String(s).replace('.', ','))}));
     }
     sel.addEventListener('change', () => {
       const fullMsg = sel.value ? `${baseMsg}, ${t('sizeMsg', sel.value)}` : baseMsg;
