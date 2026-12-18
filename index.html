@@ -88,6 +88,7 @@ body.lb-open{overflow:hidden}
 .brand{margin:0;color:var(--muted);font-weight:500}
 .model{margin:0;font-size:clamp(17px,1.6vw,22px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
 .sizes{margin:2px 0 10px;color:var(--muted);font-size:14px}
+.note{margin:4px 0 8px;color:#b4540a;font-size:13px;font-weight:600}
 .card-actions{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:6px}
 .card-size{font:inherit;font-size:14px;font-weight:500;padding:9px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);width:100%;cursor:pointer}
 .buy{display:block;text-align:center;text-decoration:none;background:var(--blue);color:#fff;font-weight:700;padding:12px 16px;border-radius:12px}
@@ -243,7 +244,7 @@ const I18N = {
     noSale: 'Сейчас нет моделей со скидкой.', noDeals: 'Пока нет постов в разделе «Скидки».', notFound: 'Ничего не найдено. Сбросьте поиск.',
     noName: 'Без названия', photos: 'Фото', photo: 'фото', prev: 'Предыдущее фото', next: 'Следующее фото',
     soon: 'Фото скоро появятся', order: 'Заказать в Telegram', pickSize: 'Выберите размер',
-    sizes: () => `Размеры`, size: s => `Размер ${s}`, askSizes: 'Размеры уточняйте',
+    sizes: () => `Размеры`, size: s => `Размер ${s}`, askSizes: 'Размеры уточняйте', runsSmall: 'Маломерит: лучше взять на размер больше',
     hello: (b, m) => `Здравствуйте! Интересует ${b} ${m}`, sizeMsg: s => `размер ${s}`,
     watch: 'Смотреть видео в Telegram', close: 'Закрыть', zoom: 'Открыть фото на весь экран',
     storeTitle: 'Наш магазин', menu: 'Меню', all: 'Все модели', writeUs: 'Написать в Telegram', daily: 'Каждый день', friday: 'Пятница', route: 'Проложить маршрут',
@@ -260,7 +261,7 @@ const I18N = {
     noSale: 'Hozir chegirmadagi modellar yo‘q.', noDeals: 'Hozircha «Aksiya» bo‘limida postlar yo‘q.', notFound: 'Hech narsa topilmadi. Qidiruvni tozalang.',
     noName: 'Nomsiz', photos: 'Rasmlar', photo: 'rasm', prev: 'Oldingi rasm', next: 'Keyingi rasm',
     soon: 'Rasmlar tez orada qo‘shiladi', order: 'Buyurtma berish', pickSize: 'O‘lchamni tanlang',
-    sizes: () => `O‘lchamlar`, size: s => `O‘lcham ${s}`, askSizes: 'O‘lchamlarni so‘rang',
+    sizes: () => `O‘lchamlar`, size: s => `O‘lcham ${s}`, askSizes: 'O‘lchamlarni so‘rang', runsSmall: 'Kichik keladi: bir o‘lcham kattasini oling',
     hello: (b, m) => `Assalomu alaykum! ${b} ${m} qiziqtiryapti`, sizeMsg: s => `o‘lcham ${s}`,
     watch: 'Videoni Telegramda ko‘rish', close: 'Yopish', zoom: 'Rasmni to‘liq ekranda ochish',
     storeTitle: 'Bizning do‘kon', menu: 'Menyu', all: 'Barcha modellar', writeUs: 'Telegramda yozish', daily: 'Har kuni', friday: 'Juma', route: 'Yo‘nalish olish',
@@ -277,7 +278,7 @@ const I18N = {
     noSale: 'No discounted models right now.', noDeals: 'No posts in Deals yet.', notFound: 'Nothing found. Clear the search.',
     noName: 'Untitled', photos: 'Photos', photo: 'photo', prev: 'Previous photo', next: 'Next photo',
     soon: 'Photos coming soon', order: 'Order now', pickSize: 'Choose a size',
-    sizes: () => `Sizes`, size: s => `Size ${s}`, askSizes: 'Ask about sizes',
+    sizes: () => `Sizes`, size: s => `Size ${s}`, askSizes: 'Ask about sizes', runsSmall: 'Runs small: size up',
     hello: (b, m) => `Hello! I’m interested in ${b} ${m}`, sizeMsg: s => `size ${s}`,
     watch: 'Watch the video on Telegram', close: 'Close', zoom: 'Open photo full screen',
     storeTitle: 'Our store', menu: 'Menu', all: 'All models', writeUs: 'Message us on Telegram', daily: 'Every day', friday: 'Friday', route: 'Get directions',
@@ -356,7 +357,8 @@ function parseCaption(text){
     model: title[1] || '',
     price: price ? price[1] : null,
     sizes: parseSizes(clean),
-    sale: /sale|скидк|chegirma/i.test(clean)
+    sale: /sale|скидк|chegirma/i.test(clean),
+    runsSmall: /маломер/i.test(clean)
   };
 }
 
@@ -570,6 +572,7 @@ function card(it){
   const body = h('div', {class:'body'},
     h('p', {class:'brand', text:brand}),
     it.model ? h('h2', {class:'model', text:it.model}) : null,
+    it.runsSmall ? h('p', {class:'note', text:t('runsSmall')}) : null,
     sizeInfo,
     actions);
   return h('article', {class:'card'}, media, body);
