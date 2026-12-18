@@ -610,6 +610,9 @@ async function init(){
     photos.forEach(p => { if (!byAlbum.has(p.album_id)) byAlbum.set(p.album_id, []); byAlbum.get(p.album_id).push({url: p.url, video: p.video_url || null, dur: p.video_duration || ''}); });
     items = posts.filter(p => p.caption).map(p => ({...parseCaption(p.caption), photos: byAlbum.get(p.album_id) || [], album: p.album_id, isNew: isNewPost(p)}))
       .filter(it => it.photos.length && (it.sizes || it.brand)); // нужны фото; без размеров показываем только в «Скидках», и только если есть название
+    // Подборка без модели и цены (например «ADIDAS SALE» с 10 фото): каждое фото — отдельная карточка
+    items = items.flatMap(it => (!it.sizes && !it.model && !it.price && it.photos.length > 1)
+      ? it.photos.map(ph => ({...it, photos: [ph]})) : [it]);
     loadState = 'ready';
     render();
   } catch (e) {
