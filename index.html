@@ -577,7 +577,7 @@ function card(it){
       buy.href = orderUrl(fullMsg, sel.value);
     });
     actions.append(sel);
-  } else {
+  } else if (!it.acc){ // у аксессуаров размеров нет, подпись «Размеры уточняйте» не нужна
     sizeInfo = h('p', {class:'sizes', text:t('askSizes')});
   }
 
