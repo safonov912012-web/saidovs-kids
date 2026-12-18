@@ -59,6 +59,12 @@ h1{margin:0;font-size:clamp(28px,6vw,44px);font-weight:800;letter-spacing:-.02em
 .filter.kids{background:#3DB88B}
 .filter.acc{background:#8B6CE6}
 .filters.cats{grid-template-columns:repeat(2,1fr);margin-top:-8px}
+.filters.subcats{grid-template-columns:repeat(2,1fr);margin-top:-8px}
+.filters.subcats[hidden]{display:none}
+.filter.acc::after{content:" ▾"}
+.filter.acc[aria-expanded="true"]::after{content:" ▴"}
+.filter.subf{background:#EFEAFD;color:#5B3FC4;border-color:#C9BCF5}
+.filter.subf[aria-pressed="true"]{background:#8B6CE6;color:#fff;border-color:var(--navy)}
 .filter[aria-pressed="true"]{border-color:var(--navy);box-shadow:0 3px 0 var(--navy)}
 .notice{margin:16px 0 0;padding:12px 14px;background:#FFF4CC;border-left:6px solid var(--yellow);border-radius:8px;font-size:14px}
 main{padding:22px 0 48px}
@@ -187,7 +193,11 @@ footer a{color:var(--blue);font-weight:500}
     </div>
     <div class="filters cats" role="group" aria-label="Разделы каталога" data-i18n-aria="cats">
       <button type="button" class="filter kids" data-f="kids" aria-pressed="false" data-i18n="kids">Детская обувь</button>
-      <button type="button" class="filter acc" data-f="accessories" aria-pressed="false" data-i18n="accessories">Аксессуары</button>
+      <button type="button" class="filter acc" data-f="accessories" aria-pressed="false" aria-expanded="false" data-i18n="accessories">Аксессуары</button>
+    </div>
+    <div class="filters subcats" id="subcats" role="group" aria-label="Аксессуары" data-i18n-aria="accessories" hidden>
+      <button type="button" class="filter subf" data-f="bags" aria-pressed="false" data-i18n="bags">Сумки</button>
+      <button type="button" class="filter subf" data-f="watches" aria-pressed="false" data-i18n="watches">Часы</button>
     </div>
   </div>
 </header>
@@ -251,7 +261,7 @@ const I18N = {
     demo: 'Сейчас показаны примеры. Чтобы подключить ваш канал, впишите адрес и ключ Supabase в блок CONFIG в начале скрипта.',
     loading: 'Загружаем каталог…', loadError: 'Не удалось загрузить каталог. Обновите страницу.',
     empty: 'Пока нет моделей. Загляните позже.', noNew: 'Новинок пока нет.',
-    noKids: 'Детской обуви пока нет.', noAcc: 'Аксессуаров пока нет.',
+    noKids: 'Детской обуви пока нет.', noAcc: 'Аксессуаров пока нет.', bags: 'Сумки', watches: 'Часы', noBags: 'Сумок пока нет.', noWatches: 'Часов пока нет.',
     noSale: 'Сейчас нет моделей со скидкой.', noDeals: 'Пока нет постов в разделе «Скидки».', notFound: 'Ничего не найдено. Сбросьте поиск.',
     noName: 'Без названия', photos: 'Фото', photo: 'фото', prev: 'Предыдущее фото', next: 'Следующее фото',
     soon: 'Фото скоро появятся', order: 'Заказать в Telegram', pickSize: 'Выберите размер',
@@ -269,7 +279,7 @@ const I18N = {
     demo: 'Hozir namunalar ko‘rsatilmoqda. Kanalingizni ulash uchun skript boshidagi CONFIG blokiga Supabase manzili va kalitini yozing.',
     loading: 'Katalog yuklanmoqda…', loadError: 'Katalogni yuklab bo‘lmadi. Sahifani yangilang.',
     empty: 'Hozircha modellar yo‘q. Keyinroq kiring.', noNew: 'Hozircha yangi modellar yo‘q.',
-    noKids: 'Hozircha bolalar poyabzali yo‘q.', noAcc: 'Hozircha aksessuarlar yo‘q.',
+    noKids: 'Hozircha bolalar poyabzali yo‘q.', noAcc: 'Hozircha aksessuarlar yo‘q.', bags: 'Sumkalar', watches: 'Soatlar', noBags: 'Hozircha sumkalar yo‘q.', noWatches: 'Hozircha soatlar yo‘q.',
     noSale: 'Hozir chegirmadagi modellar yo‘q.', noDeals: 'Hozircha «Aksiya» bo‘limida postlar yo‘q.', notFound: 'Hech narsa topilmadi. Qidiruvni tozalang.',
     noName: 'Nomsiz', photos: 'Rasmlar', photo: 'rasm', prev: 'Oldingi rasm', next: 'Keyingi rasm',
     soon: 'Rasmlar tez orada qo‘shiladi', order: 'Buyurtma berish', pickSize: 'O‘lchamni tanlang',
@@ -287,7 +297,7 @@ const I18N = {
     demo: 'These are sample items. To connect your channel, enter the Supabase URL and key in the CONFIG block at the top of the script.',
     loading: 'Loading catalog…', loadError: 'Couldn’t load the catalog. Please refresh the page.',
     empty: 'No models yet. Check back later.', noNew: 'No new arrivals yet.',
-    noKids: 'No kids’ shoes yet.', noAcc: 'No accessories yet.',
+    noKids: 'No kids’ shoes yet.', noAcc: 'No accessories yet.', bags: 'Bags', watches: 'Watches', noBags: 'No bags yet.', noWatches: 'No watches yet.',
     noSale: 'No discounted models right now.', noDeals: 'No posts in Deals yet.', notFound: 'Nothing found. Clear the search.',
     noName: 'Untitled', photos: 'Photos', photo: 'photo', prev: 'Previous photo', next: 'Next photo',
     soon: 'Photos coming soon', order: 'Order now', pickSize: 'Choose a size',
@@ -365,6 +375,7 @@ function parseCaption(text){
     return l;
   }).filter(l => l && !skip.test(l) && !generic.test(l.replace(/[\u{1F1E6}-\u{1F1FF}]/gu, '').trim()));
   const price = clean.match(/(\d+(?:[.,]\d+)?)\s*\$/);
+  const watch = /(^|[^\p{L}])(часы|наручные|soat|watch)([^\p{L}]|$)/iu.test(title.join(' ')); // часы определяем по названию
   return {
     brand: title[0] || '',
     model: title[1] || '',
@@ -372,7 +383,8 @@ function parseCaption(text){
     sizes: parseSizes(clean),
     sale: /sale|скидк|chegirma/i.test(clean),
     runsSmall: /маломер/i.test(clean),
-    acc: /аксессуар|aksessuar|accessor|сумк|рюкзак|носки|шапк|перчатк|ремень|кошел[её]к|шарф/i.test(clean)
+    acc: watch || /аксессуар|aksessuar|accessor|сумк|рюкзак|носки|шапк|перчатк|ремень|кошел[её]к|шарф/i.test(clean),
+    watch
   };
 }
 
@@ -611,6 +623,8 @@ function render(){
   const q = $('#q').value.trim().toLowerCase();
   const list = items.filter(it => (!q || `${it.brand} ${it.model}`.toLowerCase().includes(q))
     && (filter === 'accessories' ? it.acc
+      : filter === 'bags' ? it.acc && !it.watch
+      : filter === 'watches' ? it.watch
       : filter === 'kids' ? it.kids && !it.acc
       : it.acc ? false // аксессуары показываем только в своём разделе
       : filter === 'deals' ? !it.sizes : !!it.sizes) // «Скидки» — посты без размеров, остальные разделы — только с размерами
@@ -624,6 +638,8 @@ function render(){
     : filter === 'deals' && !q ? 'noDeals'
     : filter === 'kids' && !q ? 'noKids'
     : filter === 'accessories' && !q ? 'noAcc'
+    : filter === 'bags' && !q ? 'noBags'
+    : filter === 'watches' && !q ? 'noWatches'
     : 'notFound');
 }
 
@@ -658,13 +674,21 @@ $('#lang').addEventListener('change', e => {
   try { localStorage.setItem('lang', lang); } catch {}
   applyLang();
 });
+const ACC_GROUP = ['accessories', 'bags', 'watches'];
 function setFilter(f){
   filter = f;
-  document.querySelectorAll('.filter').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.f === filter)));
+  const inAcc = ACC_GROUP.includes(filter);
+  document.querySelectorAll('.filter').forEach(x => x.setAttribute('aria-pressed',
+    String(x.dataset.f === 'accessories' ? inAcc : x.dataset.f === filter)));
+  $('#subcats').hidden = !inAcc; // меню «Сумки / Часы» раскрывается под кнопкой «Аксессуары»
+  document.querySelector('.filter.acc').setAttribute('aria-expanded', String(inAcc));
   render();
 }
 document.querySelectorAll('.filter').forEach(b => b.addEventListener('click', () => {
-  setFilter(filter === b.dataset.f ? '' : b.dataset.f); // повторное нажатие показывает всё
+  const f = b.dataset.f;
+  if (f === 'accessories') setFilter(ACC_GROUP.includes(filter) ? '' : 'accessories'); // повторное нажатие закрывает меню
+  else if (b.classList.contains('subf')) setFilter(filter === f ? 'accessories' : f);
+  else setFilter(filter === f ? '' : f); // повторное нажатие показывает всё
 }));
 
 /* ---------- шапка остаётся при прокрутке ---------- */
