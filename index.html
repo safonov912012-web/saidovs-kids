@@ -176,10 +176,9 @@ footer a{color:var(--blue);font-weight:500}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   header .filters{display:none}
   header .side .lang{display:none}
-  header .top{position:relative}
-  header .brandbox{padding:0 54px}
-  header .side{position:absolute;top:14px;right:0}
-  header.compact .side{top:8px}
+  header .side{display:none}
+  header.compact .sub{display:block}
+  header .sub{font-size:14px;margin-top:4px;line-height:1.35}
   header h1{font-size:clamp(20px,6vw,28px)}
   header.compact h1{font-size:clamp(20px,6vw,24px)}
   header .tools{display:none}
@@ -193,6 +192,9 @@ footer a{color:var(--blue);font-weight:500}
 .sheet-box button.subitem{padding-left:32px;font-weight:500;color:var(--muted)}
 .sheet-box button[aria-current="true"]{background:var(--paper);color:var(--blue)}
 body.sheet-open{overflow:hidden}
+.appinstall{padding:16px 0 4px;display:grid;gap:8px}
+.appinstall a,.appinstall button{display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-weight:700;padding:14px 16px;border:0;border-radius:12px;cursor:pointer;background:var(--blue);color:#fff}
+.appinstall [hidden]{display:none}
 </style>
 </head>
 <body>
@@ -277,6 +279,10 @@ body.sheet-open{overflow:hidden}
     </div>
   </div>
 </section>
+<div class="wrap appinstall">
+  <a id="foot-app" hidden download="SaidovaWomen.apk" rel="noopener" data-i18n="getApp">Скачать приложение</a>
+  <button type="button" id="foot-ios" hidden data-i18n="installIos">Установить на iPhone</button>
+</div>
 <footer>
   <div class="wrap"><span data-i18n="contacts">Заказы и вопросы:</span> <a id="tg" href="#"></a></div>
 </footer>
@@ -815,18 +821,21 @@ $('#menu-tg').href = `https://t.me/${CONFIG.TELEGRAM}`;
   const ua = navigator.userAgent || '';
   const inApp = /; wv\)/.test(ua) || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (/Android/i.test(ua) && !inApp) {
-    const a = $('#menu-app');
-    a.href = APK_URL;
-    a.hidden = false;
-    a.addEventListener('click', () => toggleMenu(false));
+    document.querySelectorAll('#menu-app, #foot-app').forEach(a => {
+      a.href = APK_URL;
+      a.hidden = false;
+      a.addEventListener('click', () => toggleMenu(false));
+    });
   }
   // iPhone/iPad: подсказка, как поставить сайт на экран «Домой»
   const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (isIOS && !inApp) {
-    const hint = $('#ios-hint'), b = $('#menu-ios');
+    const hint = $('#ios-hint');
     const close = () => { hint.hidden = true; };
-    b.hidden = false;
-    b.addEventListener('click', () => { toggleMenu(false); hint.hidden = false; });
+    document.querySelectorAll('#menu-ios, #foot-ios').forEach(b => {
+      b.hidden = false;
+      b.addEventListener('click', () => { toggleMenu(false); hint.hidden = false; });
+    });
     $('#ios-close').addEventListener('click', close);
     hint.addEventListener('click', e => { if (e.target === hint) close(); });
     addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
