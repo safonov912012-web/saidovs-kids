@@ -174,7 +174,16 @@ footer a{color:var(--blue);font-weight:500}
   .tabbar span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tabbar [aria-current="true"]{color:var(--blue)}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  header .filters{display:none}
 }
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(19,38,75,.45);display:flex;align-items:flex-end}
+.sheet[hidden]{display:none}
+.sheet-box{width:100%;max-height:75vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:14px 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(19,38,75,.3)}
+.sheet-box h2{margin:2px 8px 8px;font-size:20px;color:var(--navy)}
+.sheet-box button{display:block;width:100%;text-align:left;font:inherit;font-size:17px;font-weight:600;color:var(--navy);background:none;border:0;border-radius:12px;padding:14px 12px;cursor:pointer}
+.sheet-box button.sub{padding-left:32px;font-weight:500;color:var(--muted)}
+.sheet-box button[aria-current="true"]{background:var(--paper);color:var(--blue)}
+body.sheet-open{overflow:hidden}
 </style>
 </head>
 <body>
@@ -265,11 +274,23 @@ footer a{color:var(--blue);font-weight:500}
 
 <nav class="tabbar" id="tabbar" aria-label="Меню" data-i18n-aria="menu">
   <button type="button" data-tab="all" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span data-i18n="tabHome">Главная</span></button>
+  <button type="button" data-tab="catalog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span data-i18n="tabCatalog">Каталог</span></button>
   <button type="button" data-tab="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.7L20 11l-5.7 2.3L12 19l-2.3-5.7L4 11l5.7-2.3z"/></svg><span data-i18n="new">Новинки</span></button>
   <button type="button" data-tab="deals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg><span data-i18n="deals">Скидки</span></button>
-  <button type="button" data-tab="store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span data-i18n="tabStore">Магазин</span></button>
   <a id="tab-tg" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l6 2.3L11.3 20l3.2-4.6L19 18z"/><path d="M9 12.8L21 3"/></svg><span data-i18n="tabOrder">Заказать</span></a>
 </nav>
+<div id="catsheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="sheet-box">
+    <h2 id="sheet-title" data-i18n="tabCatalog">Каталог</h2>
+    <button type="button" data-f="new" data-i18n="new">Новинки</button>
+    <button type="button" data-f="sale" data-i18n="sale">Распродажа</button>
+    <button type="button" data-f="deals" data-i18n="deals">Скидки</button>
+    <button type="button" data-f="kids" data-i18n="kids">Детская обувь</button>
+    <button type="button" data-f="accessories" data-i18n="accessories">Аксессуары</button>
+    <button type="button" class="sub" data-f="bags" data-i18n="bags">Сумки</button>
+    <button type="button" class="sub" data-f="watches" data-i18n="watches">Часы</button>
+  </div>
+</div>
 <div id="ios-hint" class="ioshint" hidden role="dialog" aria-modal="true" aria-labelledby="ios-title">
   <div class="ioshint-box">
     <h2 id="ios-title" data-i18n="installIos">Установить на iPhone</h2>
@@ -314,7 +335,7 @@ const I18N = {
     sizes: () => `Размеры`, size: s => `Размер ${s}`, askSizes: 'Размеры уточняйте', runsSmall: 'Маломерит: лучше взять на размер больше',
     hello: (b, m) => `Здравствуйте! Интересует ${b} ${m}`, sizeMsg: s => `размер ${s}`,
     watch: 'Смотреть видео в Telegram', close: 'Закрыть', zoom: 'Открыть фото на весь экран',
-    storeTitle: 'Наш магазин', menu: 'Меню', all: 'Все модели', writeUs: 'Написать в Telegram', getApp: 'Скачать приложение', tabHome: 'Главная', tabStore: 'Магазин', tabOrder: 'Заказать', installIos: 'Установить на iPhone',
+    storeTitle: 'Наш магазин', menu: 'Меню', all: 'Все модели', writeUs: 'Написать в Telegram', getApp: 'Скачать приложение', tabHome: 'Главная', tabStore: 'Магазин', tabCatalog: 'Каталог', tabOrder: 'Заказать', installIos: 'Установить на iPhone',
     iosS1: 'Откройте сайт в Safari.', iosS2: 'Нажмите «Поделиться» (квадрат со стрелкой) внизу экрана.', iosS3: 'Выберите «На экран Домой» и нажмите «Добавить».',
     iosNote: 'Если сайт открыт из Instagram или Telegram, нажмите «⋯» и выберите «Открыть в Safari».', daily: 'Каждый день', friday: 'Пятница', route: 'Проложить маршрут',
     gmaps: 'Открыть в Google Картах', ymaps: 'Открыть в Яндекс Картах', phone: 'Телефон', mapTitle: 'Карта: SAIDOVS STORE'
@@ -334,7 +355,7 @@ const I18N = {
     sizes: () => `O‘lchamlar`, size: s => `O‘lcham ${s}`, askSizes: 'O‘lchamlarni so‘rang', runsSmall: 'Kichik keladi: bir o‘lcham kattasini oling',
     hello: (b, m) => `Assalomu alaykum! ${b} ${m} qiziqtiryapti`, sizeMsg: s => `o‘lcham ${s}`,
     watch: 'Videoni Telegramda ko‘rish', close: 'Yopish', zoom: 'Rasmni to‘liq ekranda ochish',
-    storeTitle: 'Bizning do‘kon', menu: 'Menyu', all: 'Barcha modellar', writeUs: 'Telegramda yozish', getApp: 'Ilovani yuklab olish', tabHome: 'Asosiy', tabStore: 'Do‘kon', tabOrder: 'Buyurtma', installIos: 'iPhone’ga o‘rnatish',
+    storeTitle: 'Bizning do‘kon', menu: 'Menyu', all: 'Barcha modellar', writeUs: 'Telegramda yozish', getApp: 'Ilovani yuklab olish', tabHome: 'Asosiy', tabStore: 'Do‘kon', tabCatalog: 'Katalog', tabOrder: 'Buyurtma', installIos: 'iPhone’ga o‘rnatish',
     iosS1: 'Saytni Safari’da oching.', iosS2: 'Ekran pastidagi «Ulashish» tugmasini (strelkali kvadrat) bosing.', iosS3: '«Bosh ekranga qo‘shish»ni tanlab, «Qo‘shish»ni bosing.',
     iosNote: 'Agar sayt Instagram yoki Telegram ichida ochilgan bo‘lsa, «⋯» ni bosib, «Safari’da ochish»ni tanlang.', daily: 'Har kuni', friday: 'Juma', route: 'Yo‘nalish olish',
     gmaps: 'Google Xaritada ochish', ymaps: 'Yandex Xaritada ochish', phone: 'Telefon', mapTitle: 'Xarita: SAIDOVS STORE'
@@ -354,7 +375,7 @@ const I18N = {
     sizes: () => `Sizes`, size: s => `Size ${s}`, askSizes: 'Ask about sizes', runsSmall: 'Runs small: size up',
     hello: (b, m) => `Hello! I’m interested in ${b} ${m}`, sizeMsg: s => `size ${s}`,
     watch: 'Watch the video on Telegram', close: 'Close', zoom: 'Open photo full screen',
-    storeTitle: 'Our store', menu: 'Menu', all: 'All models', writeUs: 'Message us on Telegram', getApp: 'Download the app', tabHome: 'Home', tabStore: 'Store', tabOrder: 'Order', installIos: 'Install on iPhone',
+    storeTitle: 'Our store', menu: 'Menu', all: 'All models', writeUs: 'Message us on Telegram', getApp: 'Download the app', tabHome: 'Home', tabStore: 'Store', tabCatalog: 'Catalog', tabOrder: 'Order', installIos: 'Install on iPhone',
     iosS1: 'Open this site in Safari.', iosS2: 'Tap Share (the square with an arrow) at the bottom of the screen.', iosS3: 'Choose “Add to Home Screen” and tap Add.',
     iosNote: 'If the site is open inside Instagram or Telegram, tap “⋯” and choose “Open in Safari”.', daily: 'Every day', friday: 'Friday', route: 'Get directions',
     gmaps: 'Open in Google Maps', ymaps: 'Open in Yandex Maps', phone: 'Phone', mapTitle: 'Map: SAIDOVS STORE'
@@ -732,7 +753,7 @@ function setTab(name){
 }
 function setFilter(f){
   filter = f;
-  setTab(f === '' ? 'all' : (f === 'new' || f === 'deals') ? f : '');
+  setTab(f === '' ? 'all' : (f === 'new' || f === 'deals') ? f : 'catalog');
   const inAcc = ACC_GROUP.includes(filter);
   document.querySelectorAll('.filter').forEach(x => x.setAttribute('aria-pressed',
     String(x.dataset.f === 'accessories' ? inAcc : x.dataset.f === filter)));
@@ -787,7 +808,19 @@ function toggleMenu(open){ menu.hidden = !open; burger.setAttribute('aria-expand
 burger.addEventListener('click', e => { e.stopPropagation(); toggleMenu(menu.hidden); });
 document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) toggleMenu(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape') toggleMenu(false); });
+const sheet = $('#catsheet');
+function openSheet(o){
+  if (o) sheet.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-current', String(b.dataset.f === filter)));
+  sheet.hidden = !o; document.body.classList.toggle('sheet-open', o);
+}
+sheet.addEventListener('click', e => {
+  const b = e.target.closest('[data-f]');
+  if (b) { setFilter(b.dataset.f); openSheet(false); scrollTo({top: 0, behavior: 'smooth'}); }
+  else if (e.target === sheet) openSheet(false);
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') openSheet(false); });
 function goTo(go){
+  if (go === 'catalog') { openSheet(true); return; }
   if (go === 'store') {
     compact = true; hdr.classList.add('compact'); // сначала сжимаем шапку, потом считаем отступ
     const top = $('#store').getBoundingClientRect().top + scrollY - hdr.offsetHeight;
