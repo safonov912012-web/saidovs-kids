@@ -175,13 +175,22 @@ footer a{color:var(--blue);font-weight:500}
   .tabbar [aria-current="true"]{color:var(--blue)}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   header .filters{display:none}
+  header .side .lang{display:none}
+  header .top{position:relative}
+  header .brandbox{padding:0 54px}
+  header .side{position:absolute;top:14px;right:0}
+  header.compact .side{top:8px}
+  header h1{font-size:clamp(20px,6vw,28px)}
+  header.compact h1{font-size:clamp(20px,6vw,24px)}
+  header .tools{display:none}
+  header.search-open .tools{display:flex}
 }
 .sheet{position:fixed;inset:0;z-index:60;background:rgba(19,38,75,.45);display:flex;align-items:flex-end}
 .sheet[hidden]{display:none}
 .sheet-box{width:100%;max-height:75vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:14px 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(19,38,75,.3)}
 .sheet-box h2{margin:2px 8px 8px;font-size:20px;color:var(--navy)}
 .sheet-box button{display:block;width:100%;text-align:left;font:inherit;font-size:17px;font-weight:600;color:var(--navy);background:none;border:0;border-radius:12px;padding:14px 12px;cursor:pointer}
-.sheet-box button.sub{padding-left:32px;font-weight:500;color:var(--muted)}
+.sheet-box button.subitem{padding-left:32px;font-weight:500;color:var(--muted)}
 .sheet-box button[aria-current="true"]{background:var(--paper);color:var(--blue)}
 body.sheet-open{overflow:hidden}
 </style>
@@ -277,7 +286,7 @@ body.sheet-open{overflow:hidden}
   <button type="button" data-tab="catalog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span data-i18n="tabCatalog">Каталог</span></button>
   <button type="button" data-tab="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 5.7L20 11l-5.7 2.3L12 19l-2.3-5.7L4 11l5.7-2.3z"/></svg><span data-i18n="new">Новинки</span></button>
   <button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span data-i18n="tabSearch">Поиск</span></button>
-  <a id="tab-tg" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l6 2.3L11.3 20l3.2-4.6L19 18z"/><path d="M9 12.8L21 3"/></svg><span data-i18n="tabOrder">Заказать</span></a>
+  <button type="button" data-tab="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9S9.4 5.8 12 3z"/></svg><span data-i18n="tabLang">Язык</span></button>
 </nav>
 <div id="catsheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
   <div class="sheet-box">
@@ -287,8 +296,16 @@ body.sheet-open{overflow:hidden}
     <button type="button" data-f="deals" data-i18n="deals">Скидки</button>
     <button type="button" data-f="kids" data-i18n="kids">Детская обувь</button>
     <button type="button" data-f="accessories" data-i18n="accessories">Аксессуары</button>
-    <button type="button" class="sub" data-f="bags" data-i18n="bags">Сумки</button>
-    <button type="button" class="sub" data-f="watches" data-i18n="watches">Часы</button>
+    <button type="button" class="subitem" data-f="bags" data-i18n="bags">Сумки</button>
+    <button type="button" class="subitem" data-f="watches" data-i18n="watches">Часы</button>
+  </div>
+</div>
+<div id="langsheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="lang-title">
+  <div class="sheet-box">
+    <h2 id="lang-title" data-i18n="tabLang">Язык</h2>
+    <button type="button" data-l="ru">Русский</button>
+    <button type="button" data-l="uz">O‘zbekcha</button>
+    <button type="button" data-l="en">English</button>
   </div>
 </div>
 <div id="ios-hint" class="ioshint" hidden role="dialog" aria-modal="true" aria-labelledby="ios-title">
@@ -335,7 +352,7 @@ const I18N = {
     sizes: () => `Размеры`, size: s => `Размер ${s}`, askSizes: 'Размеры уточняйте', runsSmall: 'Маломерит: лучше взять на размер больше',
     hello: (b, m) => `Здравствуйте! Интересует ${b} ${m}`, sizeMsg: s => `размер ${s}`,
     watch: 'Смотреть видео в Telegram', close: 'Закрыть', zoom: 'Открыть фото на весь экран',
-    storeTitle: 'Наш магазин', menu: 'Меню', all: 'Все модели', writeUs: 'Написать в Telegram', getApp: 'Скачать приложение', tabHome: 'Главная', tabStore: 'Магазин', tabCatalog: 'Каталог', tabSearch: 'Поиск', tabOrder: 'Заказать', installIos: 'Установить на iPhone',
+    storeTitle: 'Наш магазин', menu: 'Меню', all: 'Все модели', writeUs: 'Написать в Telegram', getApp: 'Скачать приложение', tabHome: 'Главная', tabStore: 'Магазин', tabCatalog: 'Каталог', tabSearch: 'Поиск', tabLang: 'Язык', tabOrder: 'Заказать', installIos: 'Установить на iPhone',
     iosS1: 'Откройте сайт в Safari.', iosS2: 'Нажмите «Поделиться» (квадрат со стрелкой) внизу экрана.', iosS3: 'Выберите «На экран Домой» и нажмите «Добавить».',
     iosNote: 'Если сайт открыт из Instagram или Telegram, нажмите «⋯» и выберите «Открыть в Safari».', daily: 'Каждый день', friday: 'Пятница', route: 'Проложить маршрут',
     gmaps: 'Открыть в Google Картах', ymaps: 'Открыть в Яндекс Картах', phone: 'Телефон', mapTitle: 'Карта: SAIDOVS STORE'
@@ -355,7 +372,7 @@ const I18N = {
     sizes: () => `O‘lchamlar`, size: s => `O‘lcham ${s}`, askSizes: 'O‘lchamlarni so‘rang', runsSmall: 'Kichik keladi: bir o‘lcham kattasini oling',
     hello: (b, m) => `Assalomu alaykum! ${b} ${m} qiziqtiryapti`, sizeMsg: s => `o‘lcham ${s}`,
     watch: 'Videoni Telegramda ko‘rish', close: 'Yopish', zoom: 'Rasmni to‘liq ekranda ochish',
-    storeTitle: 'Bizning do‘kon', menu: 'Menyu', all: 'Barcha modellar', writeUs: 'Telegramda yozish', getApp: 'Ilovani yuklab olish', tabHome: 'Asosiy', tabStore: 'Do‘kon', tabCatalog: 'Katalog', tabSearch: 'Qidiruv', tabOrder: 'Buyurtma', installIos: 'iPhone’ga o‘rnatish',
+    storeTitle: 'Bizning do‘kon', menu: 'Menyu', all: 'Barcha modellar', writeUs: 'Telegramda yozish', getApp: 'Ilovani yuklab olish', tabHome: 'Asosiy', tabStore: 'Do‘kon', tabCatalog: 'Katalog', tabSearch: 'Qidiruv', tabLang: 'Til', tabOrder: 'Buyurtma', installIos: 'iPhone’ga o‘rnatish',
     iosS1: 'Saytni Safari’da oching.', iosS2: 'Ekran pastidagi «Ulashish» tugmasini (strelkali kvadrat) bosing.', iosS3: '«Bosh ekranga qo‘shish»ni tanlab, «Qo‘shish»ni bosing.',
     iosNote: 'Agar sayt Instagram yoki Telegram ichida ochilgan bo‘lsa, «⋯» ni bosib, «Safari’da ochish»ni tanlang.', daily: 'Har kuni', friday: 'Juma', route: 'Yo‘nalish olish',
     gmaps: 'Google Xaritada ochish', ymaps: 'Yandex Xaritada ochish', phone: 'Telefon', mapTitle: 'Xarita: SAIDOVS STORE'
@@ -375,7 +392,7 @@ const I18N = {
     sizes: () => `Sizes`, size: s => `Size ${s}`, askSizes: 'Ask about sizes', runsSmall: 'Runs small: size up',
     hello: (b, m) => `Hello! I’m interested in ${b} ${m}`, sizeMsg: s => `size ${s}`,
     watch: 'Watch the video on Telegram', close: 'Close', zoom: 'Open photo full screen',
-    storeTitle: 'Our store', menu: 'Menu', all: 'All models', writeUs: 'Message us on Telegram', getApp: 'Download the app', tabHome: 'Home', tabStore: 'Store', tabCatalog: 'Catalog', tabSearch: 'Search', tabOrder: 'Order', installIos: 'Install on iPhone',
+    storeTitle: 'Our store', menu: 'Menu', all: 'All models', writeUs: 'Message us on Telegram', getApp: 'Download the app', tabHome: 'Home', tabStore: 'Store', tabCatalog: 'Catalog', tabSearch: 'Search', tabLang: 'Language', tabOrder: 'Order', installIos: 'Install on iPhone',
     iosS1: 'Open this site in Safari.', iosS2: 'Tap Share (the square with an arrow) at the bottom of the screen.', iosS3: 'Choose “Add to Home Screen” and tap Add.',
     iosNote: 'If the site is open inside Instagram or Telegram, tap “⋯” and choose “Open in Safari”.', daily: 'Every day', friday: 'Friday', route: 'Get directions',
     gmaps: 'Open in Google Maps', ymaps: 'Open in Yandex Maps', phone: 'Phone', mapTitle: 'Map: SAIDOVS STORE'
@@ -748,7 +765,17 @@ $('#lang').addEventListener('change', e => {
   applyLang();
 });
 const ACC_GROUP = ['accessories', 'bags', 'watches'];
-function syncTab(){ setTab(filter === '' ? 'all' : filter === 'new' ? 'new' : 'catalog'); }
+function syncTab(){
+  if (hdr.classList.contains('search-open')) return setTab('search');
+  setTab(filter === '' ? 'all' : filter === 'new' ? 'new' : 'catalog');
+}
+function setSearch(o){
+  hdr.classList.toggle('search-open', o);
+  const q = $('#q');
+  if (o) { scrollTo({top: 0}); q.focus(); }
+  else { q.blur(); if (q.value) { q.value = ''; render(); } }
+  syncTab();
+}
 function setTab(name){
   document.querySelectorAll('#tabbar [data-tab]').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === name)));
 }
@@ -822,7 +849,9 @@ sheet.addEventListener('click', e => {
 addEventListener('keydown', e => { if (e.key === 'Escape') openSheet(false); });
 function goTo(go){
   if (go === 'catalog') { openSheet(true); return; }
-  if (go === 'search') { scrollTo({top: 0}); $('#q').focus(); return; }
+  if (go === 'search') { setSearch(!hdr.classList.contains('search-open')); return; }
+  if (go === 'lang') { openLang(true); return; }
+  if (hdr.classList.contains('search-open')) setSearch(false);
   if (go === 'store') {
     compact = true; hdr.classList.add('compact'); // сначала сжимаем шапку, потом считаем отступ
     const top = $('#store').getBoundingClientRect().top + scrollY - hdr.offsetHeight;
@@ -833,9 +862,17 @@ function goTo(go){
 }
 menu.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { toggleMenu(false); goTo(b.dataset.go); }));
 document.querySelectorAll('#tabbar [data-tab]').forEach(b => b.addEventListener('click', () => goTo(b.dataset.tab)));
-$('#tab-tg').href = `https://t.me/${CONFIG.TELEGRAM}`;
-$('#q').addEventListener('focus', () => setTab('search'));
-$('#q').addEventListener('blur', syncTab);
+const langSheet = $('#langsheet');
+function openLang(o){
+  if (o) langSheet.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-current', String(b.dataset.l === lang)));
+  langSheet.hidden = !o; document.body.classList.toggle('sheet-open', o);
+}
+langSheet.addEventListener('click', e => {
+  const b = e.target.closest('[data-l]');
+  if (b) { const sel = $('#lang'); sel.value = b.dataset.l; sel.dispatchEvent(new Event('change')); openLang(false); }
+  else if (e.target === langSheet) openLang(false);
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') openLang(false); });
 menu.querySelector('#menu-tg').addEventListener('click', () => toggleMenu(false));
 init();
 if ('serviceWorker' in navigator) {
