@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#F2F5FB"/>
+        </shape>
+    </item>
+    <item android:gravity="center" android:width="140dp" android:height="140dp">
+        <bitmap android:src="@drawable/splash_logo" android:gravity="fill"/>
+    </item>
+</layer-list>

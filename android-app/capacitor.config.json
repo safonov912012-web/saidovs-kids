@@ -1,0 +1,12 @@
+{
+  "appId": "com.saidovawomen.app",
+  "appName": "SaidovaWomen",
+  "webDir": "www",
+  "server": {
+    "url": "https://safonov912012-web.github.io/saidovs-kids/",
+    "cleartext": false
+  },
+  "android": {
+    "backgroundColor": "#F2F5FB"
+  }
+}
