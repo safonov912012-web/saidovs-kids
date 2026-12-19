@@ -188,6 +188,7 @@ footer a{color:var(--blue);font-weight:500}
           <button type="button" data-go="accessories" data-i18n="accessories">Аксессуары</button>
           <button type="button" data-go="store" data-i18n="storeTitle">Наш магазин</button>
           <a id="menu-tg" target="_blank" rel="noopener" data-i18n="writeUs">Написать в Telegram</a>
+          <a id="menu-app" hidden download="SaidovaWomen.apk" rel="noopener" data-i18n="getApp">Скачать приложение</a>
         </nav>
       </div>
     </div>
@@ -276,7 +277,7 @@ const I18N = {
     sizes: () => `Размеры`, size: s => `Размер ${s}`, askSizes: 'Размеры уточняйте', runsSmall: 'Маломерит: лучше взять на размер больше',
     hello: (b, m) => `Здравствуйте! Интересует ${b} ${m}`, sizeMsg: s => `размер ${s}`,
     watch: 'Смотреть видео в Telegram', close: 'Закрыть', zoom: 'Открыть фото на весь экран',
-    storeTitle: 'Наш магазин', menu: 'Меню', all: 'Все модели', writeUs: 'Написать в Telegram', daily: 'Каждый день', friday: 'Пятница', route: 'Проложить маршрут',
+    storeTitle: 'Наш магазин', menu: 'Меню', all: 'Все модели', writeUs: 'Написать в Telegram', getApp: 'Скачать приложение', daily: 'Каждый день', friday: 'Пятница', route: 'Проложить маршрут',
     gmaps: 'Открыть в Google Картах', ymaps: 'Открыть в Яндекс Картах', phone: 'Телефон', mapTitle: 'Карта: SAIDOVS STORE'
   },
   uz: {
@@ -294,7 +295,7 @@ const I18N = {
     sizes: () => `O‘lchamlar`, size: s => `O‘lcham ${s}`, askSizes: 'O‘lchamlarni so‘rang', runsSmall: 'Kichik keladi: bir o‘lcham kattasini oling',
     hello: (b, m) => `Assalomu alaykum! ${b} ${m} qiziqtiryapti`, sizeMsg: s => `o‘lcham ${s}`,
     watch: 'Videoni Telegramda ko‘rish', close: 'Yopish', zoom: 'Rasmni to‘liq ekranda ochish',
-    storeTitle: 'Bizning do‘kon', menu: 'Menyu', all: 'Barcha modellar', writeUs: 'Telegramda yozish', daily: 'Har kuni', friday: 'Juma', route: 'Yo‘nalish olish',
+    storeTitle: 'Bizning do‘kon', menu: 'Menyu', all: 'Barcha modellar', writeUs: 'Telegramda yozish', getApp: 'Ilovani yuklab olish', daily: 'Har kuni', friday: 'Juma', route: 'Yo‘nalish olish',
     gmaps: 'Google Xaritada ochish', ymaps: 'Yandex Xaritada ochish', phone: 'Telefon', mapTitle: 'Xarita: SAIDOVS STORE'
   },
   en: {
@@ -312,7 +313,7 @@ const I18N = {
     sizes: () => `Sizes`, size: s => `Size ${s}`, askSizes: 'Ask about sizes', runsSmall: 'Runs small: size up',
     hello: (b, m) => `Hello! I’m interested in ${b} ${m}`, sizeMsg: s => `size ${s}`,
     watch: 'Watch the video on Telegram', close: 'Close', zoom: 'Open photo full screen',
-    storeTitle: 'Our store', menu: 'Menu', all: 'All models', writeUs: 'Message us on Telegram', daily: 'Every day', friday: 'Friday', route: 'Get directions',
+    storeTitle: 'Our store', menu: 'Menu', all: 'All models', writeUs: 'Message us on Telegram', getApp: 'Download the app', daily: 'Every day', friday: 'Friday', route: 'Get directions',
     gmaps: 'Open in Google Maps', ymaps: 'Open in Yandex Maps', phone: 'Phone', mapTitle: 'Map: SAIDOVS STORE'
   }
 };
@@ -712,6 +713,18 @@ addEventListener('scroll', () => {
 /* ---------- меню (три полоски) ---------- */
 const burger = $('#burger'), menu = $('#menu');
 $('#menu-tg').href = `https://t.me/${CONFIG.TELEGRAM}`;
+// Кнопка «Скачать приложение»: только на Android в браузере (не внутри самого приложения)
+{
+  const APK_URL = 'https://github.com/safonov912012-web/saidovs-kids/releases/download/apk-latest/SaidovaWomen.apk';
+  const ua = navigator.userAgent || '';
+  const inApp = /; wv\)/.test(ua) || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (/Android/i.test(ua) && !inApp) {
+    const a = $('#menu-app');
+    a.href = APK_URL;
+    a.hidden = false;
+    a.addEventListener('click', () => toggleMenu(false));
+  }
+}
 function toggleMenu(open){ menu.hidden = !open; burger.setAttribute('aria-expanded', String(open)); }
 burger.addEventListener('click', e => { e.stopPropagation(); toggleMenu(menu.hidden); });
 document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) toggleMenu(false); });
