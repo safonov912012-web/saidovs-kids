@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" type="image/png" href="favicon.png">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SaidovaWomen">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="application-name" content="SaidovaWomen">
+<meta name="theme-color" content="#13264B">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -721,6 +729,9 @@ menu.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () =
 }));
 menu.querySelector('#menu-tg').addEventListener('click', () => toggleMenu(false));
 init();
+if ('serviceWorker' in navigator) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
 </script>
 </body>
 </html>
