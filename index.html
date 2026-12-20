@@ -559,7 +559,7 @@ async function loadData(){
   if (!u || !k){ $('#demo').hidden = false; return demoData(); }
   const hd = {apikey: k, Authorization: 'Bearer ' + k};
   const [p, f] = await Promise.all([
-    fetch(`${u}/rest/v1/posts?select=album_id,posted_at,caption&order=posted_at.desc&limit=100`, {headers: hd}),
+    fetch(`${u}/rest/v1/posts?select=album_id,posted_at,caption&order=posted_at.desc&limit=1000`, {headers: hd}),
     fetch(`${u}/rest/v1/photos?select=album_id,url,video_url,video_duration&order=id.asc&limit=1000`, {headers: hd})
   ]);
   if (!p.ok || !f.ok) throw new Error('load');
