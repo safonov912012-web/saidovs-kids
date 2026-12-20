@@ -71,7 +71,7 @@ h1{margin:0;font-size:clamp(28px,6vw,44px);font-weight:800;letter-spacing:-.02em
 .filters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 0 18px}
 .filter{font:inherit;font-size:clamp(16px,2.2vw,20px);font-weight:700;letter-spacing:.04em;padding:12px 10px;border:3px solid transparent;border-radius:12px;color:#fff;cursor:pointer}
 .filter.new{background:#5AB4F5}
-.filter.sale-btn{background:#F25F5C}
+.filter.stock-btn{background:#2AA6A0}
 .filter.deals{background:#F5A524}
 .filter.kids{background:#3DB88B}
 .filter.acc{background:#8B6CE6}
@@ -111,6 +111,8 @@ body.lb-open{overflow:hidden}
 .nav.prev{left:8px}.nav.next{right:8px}
 .price{position:absolute;right:10px;top:10px;background:var(--yellow);color:var(--navy);font-weight:800;font-size:clamp(17px,1.6vw,22px);padding:4px 14px;border-radius:12px;transform:rotate(-3deg)}
 .sale{position:absolute;left:10px;top:10px;background:var(--red);color:#fff;font-weight:700;font-size:14px;padding:3px 12px;border-radius:99px}
+.stock{position:absolute;left:10px;top:10px;background:#2AA6A0;color:#fff;font-weight:700;font-size:14px;padding:3px 12px;border-radius:99px}
+.sale + .stock{top:42px}
 .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
 .brand{margin:0;color:var(--muted);font-weight:500}
 .model{margin:0;font-size:clamp(17px,1.6vw,22px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
@@ -158,6 +160,8 @@ footer a{color:var(--blue);font-weight:500}
   .vdur{right:6px;bottom:6px;font-size:11px;padding:1px 8px}
   .price{right:6px;top:6px;font-size:15px;padding:2px 9px;border-radius:9px}
   .sale{left:6px;top:6px;font-size:11px;padding:2px 8px}
+  .stock{left:6px;top:6px;font-size:11px;padding:2px 8px}
+  .sale + .stock{top:28px}
   .count{left:6px;bottom:6px;font-size:11px;padding:1px 8px}
   .body{padding:10px 10px 12px}
   .brand{font-size:13px}
@@ -225,7 +229,7 @@ body.sheet-open{overflow:hidden}
         <nav class="menu" id="menu" hidden>
           <button type="button" data-go="all" data-i18n="all">Все модели</button>
           <button type="button" data-go="new" data-i18n="new">Новинки</button>
-          <button type="button" data-go="sale" data-i18n="sale">Распродажа</button>
+          <button type="button" data-go="stock" data-i18n="stock">В наличии</button>
           <button type="button" data-go="deals" data-i18n="deals">Скидки</button>
           <button type="button" data-go="kids" data-i18n="kids">Детская обувь</button>
           <button type="button" data-go="accessories" data-i18n="accessories">Аксессуары</button>
@@ -241,7 +245,7 @@ body.sheet-open{overflow:hidden}
     </div>
     <div class="filters" role="group" aria-label="Фильтр каталога" data-i18n-aria="filters">
       <button type="button" class="filter new" data-f="new" aria-pressed="false" data-i18n="new">Новинки</button>
-      <button type="button" class="filter sale-btn" data-f="sale" aria-pressed="false" data-i18n="sale">Распродажа</button>
+      <button type="button" class="filter stock-btn" data-f="stock" aria-pressed="false" data-i18n="stock">В наличии</button>
       <button type="button" class="filter deals" data-f="deals" aria-pressed="false" data-i18n="deals">Скидки</button>
     </div>
     <div class="filters cats" role="group" aria-label="Разделы каталога" data-i18n-aria="cats">
@@ -300,7 +304,7 @@ body.sheet-open{overflow:hidden}
   <div class="sheet-box">
     <h2 id="sheet-title" data-i18n="tabCatalog">Каталог</h2>
     <button type="button" data-f="new" data-i18n="new">Новинки</button>
-    <button type="button" data-f="sale" data-i18n="sale">Распродажа</button>
+    <button type="button" data-f="stock" data-i18n="stock">В наличии</button>
     <button type="button" data-f="deals" data-i18n="deals">Скидки</button>
     <button type="button" data-f="kids" data-i18n="kids">Детская обувь</button>
     <button type="button" data-f="accessories" data-i18n="accessories">Аксессуары</button>
@@ -349,12 +353,12 @@ const I18N = {
     title: 'Saidovs_women: Детская и женская обувь из Германии',
     sub: d => `Детская и женская обувь из Германии. Доставка ${d} дней.`,
     search: 'Поиск по бренду или модели', filters: 'Фильтр каталога',
-    new: 'Новинки', sale: 'Распродажа', deals: 'Скидки', kids: 'Детская обувь', accessories: 'Аксессуары', cats: 'Разделы каталога', contacts: 'Заказы и вопросы:',
+    new: 'Новинки', stock: 'В наличии', deals: 'Скидки', kids: 'Детская обувь', accessories: 'Аксессуары', cats: 'Разделы каталога', contacts: 'Заказы и вопросы:',
     demo: 'Сейчас показаны примеры. Чтобы подключить ваш канал, впишите адрес и ключ Supabase в блок CONFIG в начале скрипта.',
     loading: 'Загружаем каталог…', loadError: 'Не удалось загрузить каталог. Обновите страницу.',
     empty: 'Пока нет моделей. Загляните позже.', noNew: 'Новинок пока нет.',
     noKids: 'Детской обуви пока нет.', noAcc: 'Аксессуаров пока нет.', bags: 'Сумки', watches: 'Часы', noBags: 'Сумок пока нет.', noWatches: 'Часов пока нет.',
-    noSale: 'Сейчас нет моделей со скидкой.', noDeals: 'Пока нет постов в разделе «Скидки».', notFound: 'Ничего не найдено. Сбросьте поиск.',
+    noStock: 'Сейчас нет моделей в наличии.', noDeals: 'Пока нет постов в разделе «Скидки».', notFound: 'Ничего не найдено. Сбросьте поиск.',
     noName: 'Без названия', photos: 'Фото', photo: 'фото', prev: 'Предыдущее фото', next: 'Следующее фото',
     soon: 'Фото скоро появятся', order: 'Заказать в Telegram', pickSize: 'Выберите размер',
     sizes: () => `Размеры`, size: s => `Размер ${s}`, askSizes: 'Размеры уточняйте', runsSmall: 'Маломерит: лучше взять на размер больше',
@@ -369,12 +373,12 @@ const I18N = {
     title: 'Saidovs_women: Germaniyadan bolalar va ayollar poyabzali',
     sub: d => `Germaniyadan bolalar va ayollar poyabzali. Yetkazib berish ${d} kun.`,
     search: 'Brend yoki model bo‘yicha qidirish', filters: 'Katalog filtri',
-    new: 'Yangi', sale: 'Chegirma', deals: 'Aksiya', kids: 'Bolalar poyabzali', accessories: 'Aksessuarlar', cats: 'Katalog bo‘limlari', contacts: 'Buyurtma va savollar:',
+    new: 'Yangi', stock: 'Mavjud', deals: 'Aksiya', kids: 'Bolalar poyabzali', accessories: 'Aksessuarlar', cats: 'Katalog bo‘limlari', contacts: 'Buyurtma va savollar:',
     demo: 'Hozir namunalar ko‘rsatilmoqda. Kanalingizni ulash uchun skript boshidagi CONFIG blokiga Supabase manzili va kalitini yozing.',
     loading: 'Katalog yuklanmoqda…', loadError: 'Katalogni yuklab bo‘lmadi. Sahifani yangilang.',
     empty: 'Hozircha modellar yo‘q. Keyinroq kiring.', noNew: 'Hozircha yangi modellar yo‘q.',
     noKids: 'Hozircha bolalar poyabzali yo‘q.', noAcc: 'Hozircha aksessuarlar yo‘q.', bags: 'Sumkalar', watches: 'Soatlar', noBags: 'Hozircha sumkalar yo‘q.', noWatches: 'Hozircha soatlar yo‘q.',
-    noSale: 'Hozir chegirmadagi modellar yo‘q.', noDeals: 'Hozircha «Aksiya» bo‘limida postlar yo‘q.', notFound: 'Hech narsa topilmadi. Qidiruvni tozalang.',
+    noStock: 'Hozir mavjud modellar yo‘q.', noDeals: 'Hozircha «Aksiya» bo‘limida postlar yo‘q.', notFound: 'Hech narsa topilmadi. Qidiruvni tozalang.',
     noName: 'Nomsiz', photos: 'Rasmlar', photo: 'rasm', prev: 'Oldingi rasm', next: 'Keyingi rasm',
     soon: 'Rasmlar tez orada qo‘shiladi', order: 'Buyurtma berish', pickSize: 'O‘lchamni tanlang',
     sizes: () => `O‘lchamlar`, size: s => `O‘lcham ${s}`, askSizes: 'O‘lchamlarni so‘rang', runsSmall: 'Kichik keladi: bir o‘lcham kattasini oling',
@@ -389,12 +393,12 @@ const I18N = {
     title: 'Saidovs_women: Kids’ and women’s shoes from Germany',
     sub: d => `Kids’ and women’s shoes from Germany. Delivery in ${d} days.`,
     search: 'Search by brand or model', filters: 'Catalog filter',
-    new: 'New', sale: 'Sale', deals: 'Deals', kids: 'Kids’ shoes', accessories: 'Accessories', cats: 'Catalog sections', contacts: 'Orders and questions:',
+    new: 'New', stock: 'In stock', deals: 'Deals', kids: 'Kids’ shoes', accessories: 'Accessories', cats: 'Catalog sections', contacts: 'Orders and questions:',
     demo: 'These are sample items. To connect your channel, enter the Supabase URL and key in the CONFIG block at the top of the script.',
     loading: 'Loading catalog…', loadError: 'Couldn’t load the catalog. Please refresh the page.',
     empty: 'No models yet. Check back later.', noNew: 'No new arrivals yet.',
     noKids: 'No kids’ shoes yet.', noAcc: 'No accessories yet.', bags: 'Bags', watches: 'Watches', noBags: 'No bags yet.', noWatches: 'No watches yet.',
-    noSale: 'No discounted models right now.', noDeals: 'No posts in Deals yet.', notFound: 'Nothing found. Clear the search.',
+    noStock: 'No models in stock right now.', noDeals: 'No posts in Deals yet.', notFound: 'Nothing found. Clear the search.',
     noName: 'Untitled', photos: 'Photos', photo: 'photo', prev: 'Previous photo', next: 'Next photo',
     soon: 'Photos coming soon', order: 'Order now', pickSize: 'Choose a size',
     sizes: () => `Sizes`, size: s => `Size ${s}`, askSizes: 'Ask about sizes', runsSmall: 'Runs small: size up',
@@ -461,13 +465,13 @@ function h(tag, attrs, ...kids){
 function parseCaption(text){
   const clean = (text || '').replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]+/gu, '\n').trim();
   const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
-  const skip = /размер|заказ|доставк|\$|sale|скидк|@|\+\d/i;
-  const saleWord = /sale|скидк\p{L}*|chegirma\p{L}*/giu;
+  const skip = /размер|заказ|доставк|\$|sale|скидк|наличи|in stock|mavjud|omborda|@|\+\d/i;
+  const saleWord = /sale|скидк\p{L}*|chegirma\p{L}*|в\s+наличии|наличии|in\s+stock|mavjud|omborda/giu;
   const generic = /^(new|women|woman|men|kids|новинк\p{L}*)$/iu; // служебные слова, а не название
   const title = lines.map(l => {
     // «ADIDAS SALE»: слово sale убираем, название оставляем (если кроме него есть буквы)
     if (skip.test(l) && !/размер|заказ|доставк|\$|@|\+\d/i.test(l)){
-      const r = l.replace(saleWord, ' ').replace(/\s+/g, ' ').trim();
+      const r = l.replace(saleWord, ' ').replace(/\s+/g, ' ').replace(/[\s!.,:;–—-]+$/, '').trim();
       return /\p{L}{3}/u.test(r) ? r : '';
     }
     return l;
@@ -480,6 +484,7 @@ function parseCaption(text){
     price: price ? price[1] : null,
     sizes: parseSizes(clean),
     sale: /sale|скидк|chegirma/i.test(clean),
+    stock: /в\s+наличии|наличи[ие]|in\s+stock|mavjud|omborda/i.test(clean),
     runsSmall: /маломер/i.test(clean),
     acc: watch || /аксессуар|aksessuar|accessor|сумк|рюкзак|носки|шапк|перчатк|ремень|кошел[её]к|шарф/i.test(clean),
     watch
@@ -654,6 +659,7 @@ function card(it){
     media.append(h('div', {class:'nophoto', text:t('soon')}));
   }
   if (it.sale) media.append(h('span', {class:'sale', text:'SALE'}));
+  if (it.stock) media.append(h('span', {class:'stock', text: t('stock')}));
   if (it.price) media.append(h('div', {class:'price', text:`${it.price}$`}));
 
   // Ссылка для бота: «saidovskids-8810» (+ «-s24» с размером), не длиннее 64 символов
@@ -726,13 +732,13 @@ function render(){
       : filter === 'kids' ? it.kids && !it.acc
       : it.acc ? false // аксессуары показываем только в своём разделе
       : filter === 'deals' ? !it.sizes : !!it.sizes) // «Скидки» — посты без размеров, остальные разделы — только с размерами
-    && (filter !== 'new' || it.isNew) && (filter !== 'sale' || it.sale));
+    && (filter !== 'new' || it.isNew) && (filter !== 'stock' || it.stock));
   $('#grid').replaceChildren(...list.map(card));
   const st = $('#state');
   st.hidden = list.length > 0;
   st.textContent = t(!items.length ? 'empty'
     : filter === 'new' && !q ? 'noNew'
-    : filter === 'sale' && !q ? 'noSale'
+    : filter === 'stock' && !q ? 'noStock'
     : filter === 'deals' && !q ? 'noDeals'
     : filter === 'kids' && !q ? 'noKids'
     : filter === 'accessories' && !q ? 'noAcc'
