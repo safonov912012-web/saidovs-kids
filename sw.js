@@ -1,5 +1,5 @@
 // Service worker: сеть в приоритете (каталог всегда свежий), кэш — запасной вариант без интернета.
-const CACHE = 'saidovs-v3';
+const CACHE = 'saidovs-v4';
 const SHELL = ['./', 'index.html', 'logo.png', 'favicon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', e => {
