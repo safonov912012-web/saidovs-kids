@@ -1,9 +1,9 @@
 // Service worker: сеть в приоритете (каталог всегда свежий), кэш — запасной вариант без интернета.
-const CACHE = 'saidovs-v2';
+const CACHE = 'saidovs-v3';
 const SHELL = ['./', 'index.html', 'logo.png', 'favicon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -21,7 +21,7 @@ self.addEventListener('fetch', e => {
   // Только файлы самого сайта: Supabase, Telegram и т.п. не трогаем
   if (url.origin !== self.location.origin) return;
   e.respondWith(
-    fetch(req)
+    fetch(req, {cache: 'no-cache'}) // всегда сверяемся с сервером, чтобы изменения сайта были видны сразу
       .then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
         return res;
