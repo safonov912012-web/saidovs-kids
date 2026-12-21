@@ -731,8 +731,8 @@ function render(){
       : filter === 'watches' ? it.watch
       : filter === 'kids' ? it.kids && !it.acc
       : it.acc ? false // аксессуары показываем только в своём разделе
-      : filter === 'deals' ? !it.sizes : !!it.sizes) // «Скидки» — посты без размеров, остальные разделы — только с размерами
-    && (filter !== 'new' || (it.isNew && !it.stock)) && (filter !== 'stock' || it.stock));
+      : filter === 'deals' ? (!it.sizes || it.sale) : !!it.sizes) // «Скидки» — посты без размеров и посты с пометкой SALE, остальные разделы — только с размерами
+    && (filter !== 'new' || (it.isNew && !it.stock && !it.sale)) && (filter !== 'stock' || it.stock));
   $('#grid').replaceChildren(...list.map(card));
   const st = $('#state');
   st.hidden = list.length > 0;
