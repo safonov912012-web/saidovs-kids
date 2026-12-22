@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Заказы · Saidovs Women</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:var(--tg-theme-bg-color,#fff);
+    --text:var(--tg-theme-text-color,#1b1b1f);
+    --hint:var(--tg-theme-hint-color,#7a7a85);
+    --card:var(--tg-theme-secondary-bg-color,#f3f3f6);
+    --accent:var(--tg-theme-button-color,#e5337a);
+    --accent-text:var(--tg-theme-button-text-color,#fff);
+    --line:rgba(127,127,140,.22);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  body{padding:0 0 env(safe-area-inset-bottom)}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 12px 8px;border-bottom:1px solid var(--line)}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  h1{font-size:18px;margin:0}
+  .refresh{border:0;background:var(--card);color:var(--text);border-radius:10px;padding:8px 12px;font-size:14px}
+  .search{width:100%;margin-top:8px;border:0;border-radius:10px;background:var(--card);color:var(--text);padding:10px 12px;font-size:15px;outline:none}
+  .chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:0;border-radius:999px;background:var(--card);color:var(--text);padding:7px 12px;font-size:13px;white-space:nowrap}
+  .chip b{opacity:.65;font-weight:600;margin-left:4px}
+  .chip.on{background:var(--accent);color:var(--accent-text)}
+  main{padding:10px 12px 24px;display:grid;gap:10px}
+  .order{background:var(--card);border-radius:14px;padding:12px}
+  .row1{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .title{font-weight:600;font-size:16px;word-break:break-word}
+  .num{color:var(--hint);font-size:12px;white-space:nowrap}
+  .meta{margin-top:4px;color:var(--hint);font-size:14px}
+  .meta b{color:var(--text)}
+  .client{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 12px}
+  .client a{color:var(--accent);text-decoration:none}
+  .client .nm{font-weight:600;width:100%}
+  .status{margin-top:10px;display:flex;gap:8px;align-items:center}
+  .badge{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
+  .s-new{background:#fff1c2;color:#7a5a00}
+  .s-confirmed{background:#d6ecff;color:#0b5394}
+  .s-in_transit{background:#e8dcff;color:#5b2fa0}
+  .s-arrived{background:#d4f5dd;color:#146c2e}
+  .s-delivered{background:#e3e3e8;color:#444}
+  .s-cancelled{background:#ffd9d9;color:#a11}
+  select{flex:1;min-width:0;border:0;border-radius:10px;background:var(--bg);color:var(--text);padding:9px 10px;font-size:14px;border:1px solid var(--line)}
+  .empty,.msg{text-align:center;color:var(--hint);padding:40px 16px}
+  .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;max-width:90%;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+  .toast.show{opacity:.96}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>🛍 Заказы</h1><button class="refresh" id="refresh">↻ Обновить</button></div>
+  <input class="search" id="q" type="search" placeholder="Поиск: имя, телефон, модель, №" autocomplete="off">
+  <div class="chips" id="chips"></div>
+</header>
+<main id="list"><div class="msg">Загрузка…</div></main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var API = 'https://nykotzbdrkqnnbjivfog.supabase.co/functions/v1/orders-admin';
+  var tg = window.Telegram && Telegram.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+  var initData = tg ? tg.initData : '';
+
+  var ST = [
+    ['new','Заявка'], ['confirmed','Подтверждён'], ['in_transit','В пути'],
+    ['arrived','Прибыл'], ['delivered','Выдан'], ['cancelled','Отменён']
+  ];
+  var LABEL = {}; ST.forEach(function(s){ LABEL[s[0]] = s[1]; });
+  var orders = [], filter = 'all';
+
+  var $list = document.getElementById('list'), $chips = document.getElementById('chips'),
+      $q = document.getElementById('q'), $toast = document.getElementById('toast');
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function toast(t){ $toast.textContent = t; $toast.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function(){ $toast.classList.remove('show'); }, 2600); }
+  function fmt(iso){
+    if (!iso) return '';
+    var d = new Date(iso);
+    return d.toLocaleString('ru-RU', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+  }
+
+  function call(body){
+    body.initData = initData;
+    return fetch(API, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)})
+      .then(function(r){ return r.json().catch(function(){ return {ok:false, error:'bad-response'}; })
+        .then(function(j){ j.http = r.status; return j; }); });
+  }
+
+  function renderChips(){
+    var counts = {all: orders.length};
+    orders.forEach(function(o){ counts[o.status] = (counts[o.status] || 0) + 1; });
+    var items = [['all','Все']].concat(ST);
+    $chips.innerHTML = items.map(function(s){
+      return '<button class="chip' + (filter === s[0] ? ' on' : '') + '" data-f="' + s[0] + '">' +
+        esc(s[1]) + '<b>' + (counts[s[0]] || 0) + '</b></button>';
+    }).join('');
+  }
+
+  function render(){
+    renderChips();
+    var q = $q.value.trim().toLowerCase();
+    var rows = orders.filter(function(o){
+      if (filter !== 'all' && o.status !== filter) return false;
+      if (!q) return true;
+      var c = o.client || {};
+      var hay = [o.id, o.title, o.size, o.price, c.name, c.username, c.phone].join(' ').toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    if (!rows.length) { $list.innerHTML = '<div class="empty">Заказов нет</div>'; return; }
+    $list.innerHTML = rows.map(function(o){
+      var c = o.client || {};
+      var name = c.name || 'Без имени';
+      var links = '';
+      if (c.username) links += '<a href="https://t.me/' + esc(c.username) + '" data-ext="1">@' + esc(c.username) + '</a>';
+      else if (c.tg_id) links += '<a href="tg://user?id=' + esc(c.tg_id) + '" data-ext="1">Написать</a>';
+      if (c.phone) links += '<a href="tel:' + esc(String(c.phone).replace(/[^\d+]/g,'')) + '">' + esc(c.phone) + '</a>';
+      var opts = ST.map(function(s){
+        return '<option value="' + s[0] + '"' + (s[0] === o.status ? ' selected' : '') + '>' + esc(s[1]) + '</option>';
+      }).join('');
+      return '<div class="order" data-id="' + o.id + '">' +
+        '<div class="row1"><div class="title">' + esc(o.title || 'Товар') + '</div><div class="num">№' + o.id + '</div></div>' +
+        '<div class="meta">' +
+          (o.size ? 'Размер <b>' + esc(o.size) + '</b>' : '') +
+          (o.price ? (o.size ? ' · ' : '') + '<b>' + esc(o.price) + '$</b>' : '') +
+          '<br>' + esc(fmt(o.created_at)) +
+        '</div>' +
+        '<div class="client"><div class="nm">' + esc(name) + '</div>' + links + '</div>' +
+        '<div class="status"><span class="badge s-' + esc(o.status) + '">' + esc(LABEL[o.status] || o.status) + '</span>' +
+        '<select data-id="' + o.id + '" aria-label="Сменить статус">' + opts + '</select></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function load(){
+    if (!initData) {
+      $list.innerHTML = '<div class="msg">Откройте таблицу кнопкой «📋 Заказы» в Telegram-боте.</div>';
+      return;
+    }
+    $list.innerHTML = '<div class="msg">Загрузка…</div>';
+    call({action:'list'}).then(function(j){
+      if (j.ok) { orders = j.orders || []; render(); return; }
+      if (j.http === 401 || j.http === 403) {
+        $list.innerHTML = '<div class="msg">Нет доступа. Таблица заказов открывается только владельцам магазина.</div>';
+      } else {
+        $list.innerHTML = '<div class="msg">Не удалось загрузить заказы. Нажмите «Обновить».</div>';
+      }
+    }).catch(function(){
+      $list.innerHTML = '<div class="msg">Нет связи. Нажмите «Обновить».</div>';
+    });
+  }
+
+  $chips.addEventListener('click', function(e){
+    var b = e.target.closest('.chip'); if (!b) return;
+    filter = b.getAttribute('data-f'); render();
+  });
+  $q.addEventListener('input', render);
+  document.getElementById('refresh').addEventListener('click', load);
+
+  $list.addEventListener('click', function(e){
+    var a = e.target.closest('a[data-ext]');
+    if (a && tg && tg.openTelegramLink && /^https:\/\/t\.me\//.test(a.href)) { e.preventDefault(); tg.openTelegramLink(a.href); }
+  });
+
+  $list.addEventListener('change', function(e){
+    var sel = e.target.closest('select'); if (!sel) return;
+    var id = Number(sel.getAttribute('data-id')), status = sel.value;
+    var o = orders.filter(function(x){ return x.id === id; })[0]; if (!o) return;
+    var prev = o.status;
+    if (status === prev) return;
+    var text = 'Заказ №' + id + ' → «' + LABEL[status] + '».\nПокупателю уйдёт сообщение в Telegram.';
+    var go = function(ok){
+      if (!ok) { sel.value = prev; return; }
+      sel.disabled = true;
+      call({action:'set_status', id:id, status:status}).then(function(j){
+        sel.disabled = false;
+        if (j.ok) {
+          o.status = status; render();
+          toast(j.notified ? 'Статус изменён, покупатель уведомлён' : 'Статус изменён (покупателю не доставлено)');
+        } else { sel.value = prev; toast('Не удалось сменить статус'); }
+      }).catch(function(){ sel.disabled = false; sel.value = prev; toast('Нет связи'); });
+    };
+    if (tg && tg.showConfirm) tg.showConfirm(text, go); else go(window.confirm(text));
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
