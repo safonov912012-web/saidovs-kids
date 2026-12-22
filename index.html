@@ -277,6 +277,28 @@ html.app .profile[data-view=home] .pf-back,html.app .profile[data-view=login] .p
 .fav-btn svg{width:22px;height:22px;stroke:var(--red);fill:none;stroke-width:2;stroke-linejoin:round}
 .fav-btn[aria-pressed="true"] svg{fill:var(--red)}
 @media (max-width:760px){.fav-btn{right:6px;bottom:6px;width:36px;height:36px}.fav-btn svg{width:20px;height:20px}}
+.mysize-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;font-weight:600;color:var(--navy)}
+.mysize-bar[hidden]{display:none}
+.mysize-bar button{font:inherit;font-weight:700;color:var(--blue);background:none;border:0;cursor:pointer;padding:4px 6px}
+#sizesheet{z-index:80}
+.sz-hint{margin:0 8px 12px;color:var(--muted);font-size:15px}
+.sheet-box .sz-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:0 4px 14px}
+.sheet-box .sz-grid button.sz{width:auto;text-align:center;padding:12px 0;border:1.5px solid var(--line);border-radius:12px;font-size:17px;background:#fff;color:var(--navy)}
+.sheet-box .sz-grid button.sz[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.sz-actions{display:flex;gap:10px;padding:4px}
+.sheet-box .sz-actions button{flex:1;text-align:center;border-radius:14px;padding:14px;background:var(--paper)}
+.sheet-box .sz-actions button.primary{background:var(--blue);color:#fff}
+.pf-row .pf-val{font-weight:600;font-size:15px;color:var(--muted)}
+.pf-switch .sw{flex:0 0 46px;width:46px;height:28px;border-radius:99px;background:#cfd6e6;position:relative;transition:background .2s}
+.pf-switch .sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.pf-switch[aria-checked="true"] .sw{background:var(--blue)}
+.pf-switch[aria-checked="true"] .sw::after{left:21px}
+.pf-hint{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:2px}
+.pf-st{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;background:#e8edf8;color:var(--navy)}
+.pf-st.st-confirmed{background:#e3f0ff;color:#1f5fd1}
+.pf-st.st-in_transit{background:#fff3d6;color:#8a5a00}
+.pf-st.st-arrived,.pf-st.st-delivered{background:#dff6e4;color:#1d7a3a}
+.pf-st.st-cancelled{background:#fde5e5;color:#c0262d}
 </style>
 </head>
 <body>
@@ -310,6 +332,7 @@ html.app .profile[data-view=home] .pf-back,html.app .profile[data-view=login] .p
           <button type="button" data-go="all" data-i18n="all">Все модели</button>
           <button type="button" data-go="new" data-i18n="new">Новинки</button>
           <button type="button" data-go="stock" data-i18n="stock">В наличии</button>
+          <button type="button" data-go="mysize" data-i18n="mySize">Мой размер</button>
           <button type="button" data-go="deals" data-i18n="deals">Скидки</button>
           <button type="button" data-go="kids" data-i18n="kids">Детская обувь</button>
           <button type="button" data-go="accessories" data-i18n="accessories">Аксессуары</button>
@@ -327,6 +350,7 @@ html.app .profile[data-view=home] .pf-back,html.app .profile[data-view=login] .p
     <div class="filters" role="group" aria-label="Фильтр каталога" data-i18n-aria="filters">
       <button type="button" class="filter new" data-f="new" aria-pressed="false" data-i18n="new">Новинки</button>
       <button type="button" class="filter stock-btn" data-f="stock" aria-pressed="false" data-i18n="stock">В наличии</button>
+      <button type="button" class="filter mysize-btn" data-f="mysize" aria-pressed="false" data-i18n="mySize">Мой размер</button>
       <button type="button" class="filter deals" data-f="deals" aria-pressed="false" data-i18n="deals">Скидки</button>
     </div>
     <div class="filters cats" role="group" aria-label="Разделы каталога" data-i18n-aria="cats">
@@ -341,6 +365,7 @@ html.app .profile[data-view=home] .pf-back,html.app .profile[data-view=login] .p
 </header>
 <main class="wrap">
   <div id="demo" class="notice" hidden data-i18n="demo">Сейчас показаны примеры. Чтобы подключить ваш канал, впишите адрес и ключ Supabase в блок CONFIG в начале скрипта.</div>
+  <div id="mysize-bar" class="mysize-bar" hidden><span id="mysize-text"></span><button type="button" id="mysize-edit" data-i18n="mySizeEdit">Изменить</button></div>
   <div id="grid" class="grid" aria-live="polite"></div>
   <p id="state" class="state">Загружаем каталог…</p>
 </main>
@@ -396,6 +421,8 @@ html.app .profile[data-view=home] .pf-back,html.app .profile[data-view=login] .p
   <div class="pf-card pf-menu" id="pf-home" hidden>
     <button type="button" class="pf-row" data-pf="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span data-i18n="pfOrders">Мои заказы</span><i aria-hidden="true">›</i></button>
     <button type="button" class="pf-row" data-pf="favs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span data-i18n="pfFavs">Избранное</span><em id="pf-fav-count" hidden></em><i aria-hidden="true">›</i></button>
+    <button type="button" class="pf-row" data-pf="size"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v4M11 8v3M15 8v4M19 8v3"/></svg><span data-i18n="mySize">Мой размер</span><b class="pf-val" id="pf-size-val"></b><i aria-hidden="true">›</i></button>
+    <button type="button" class="pf-row pf-switch" id="pf-notify" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span><span data-i18n="pfNotify">Новинки в Telegram</span><small class="pf-hint" data-i18n="pfNotifyHint">Присылать новые модели в Telegram</small></span><span class="sw" aria-hidden="true"></span></button>
     <button type="button" class="pf-row" data-pf="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span data-i18n="pfSettings">Настройки профиля</span><i aria-hidden="true">›</i></button>
     <button type="button" class="pf-btn out" id="pf-logout" data-i18n="pfLogout">Выйти из профиля</button>
   </div>
@@ -446,11 +473,20 @@ html.app .profile[data-view=home] .pf-back,html.app .profile[data-view=login] .p
     <h2 id="sheet-title" data-i18n="tabCatalog">Каталог</h2>
     <button type="button" data-f="new" data-i18n="new">Новинки</button>
     <button type="button" data-f="stock" data-i18n="stock">В наличии</button>
+    <button type="button" data-f="mysize" data-i18n="mySize">Мой размер</button>
     <button type="button" data-f="deals" data-i18n="deals">Скидки</button>
     <button type="button" data-f="kids" data-i18n="kids">Детская обувь</button>
     <button type="button" data-f="accessories" data-i18n="accessories">Аксессуары</button>
     <button type="button" class="subitem" data-f="bags" data-i18n="bags">Сумки</button>
     <button type="button" class="subitem" data-f="watches" data-i18n="watches">Часы</button>
+  </div>
+</div>
+<div id="sizesheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="size-title">
+  <div class="sheet-box">
+    <h2 id="size-title" data-i18n="mySizeTitle">Ваш размер</h2>
+    <p class="sz-hint" data-i18n="mySizeHint">Выберите один или несколько размеров — покажем только модели, где они есть.</p>
+    <div class="sz-grid" id="sz-grid"></div>
+    <div class="sz-actions"><button type="button" id="sz-clear" data-i18n="mySizeClear">Сбросить</button><button type="button" id="sz-done" class="primary" data-i18n="mySizeDone">Готово</button></div>
   </div>
 </div>
 <div id="langsheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="lang-title">
@@ -505,7 +541,7 @@ const I18N = {
     sizes: () => `Размеры`, size: s => `Размер ${s}`, askSizes: 'Размеры уточняйте', runsSmall: 'Маломерит: лучше взять на размер больше',
     hello: (b, m) => `Здравствуйте! Интересует ${b} ${m}`, sizeMsg: s => `размер ${s}`,
     watch: 'Смотреть видео в Telegram', close: 'Закрыть', zoom: 'Открыть фото на весь экран',
-    storeTitle: 'Наш магазин', menu: 'Меню', all: 'Все модели', writeUs: 'Написать в Telegram', getApp: 'Скачать приложение', tabHome: 'Главная', tabStore: 'Магазин', tabCatalog: 'Каталог', tabSearch: 'Поиск', tabLang: 'Язык', tabOrder: 'Заказать', installIos: 'Установить на iPhone', tabProfile: 'Профиль', pfTitle: 'Профиль', pfSettings: 'Настройки профиля', pfLoginTitle: 'Войдите в профиль', pfLoginText: 'Войдите через Telegram: мы сохраним ваши данные, и заказывать станет быстрее.', pfLoginBtn: 'Войти через Telegram', pfWaiting: 'Ждём подтверждения в Telegram. Нажмите «Старт» и поделитесь номером, потом вернитесь сюда.', pfExpired: 'Время ожидания истекло. Нажмите кнопку ещё раз.', pfLastName: 'Фамилия', pfFirstName: 'Имя', pfMiddleName: 'Отчество', pfBirth: 'Дата рождения', pfGender: 'Пол', pfMale: 'Мужской', pfFemale: 'Женский', pfPhone: 'Номер телефона', pfEmail: 'Почта', pfPhLast: 'Введите фамилию', pfPhFirst: 'Введите имя', pfPhMiddle: 'Введите отчество', pfPhEmail: 'Введите почту', pfSave: 'Сохранить', pfSaved: 'Сохранено ✓', pfLogout: 'Выйти из профиля', pfBack: 'Назад', pfNet: 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.', pfErr_name: 'Введите имя или фамилию.', pfErr_phone: 'Проверьте номер телефона.', pfErr_email: 'Проверьте адрес почты.', pfErr_birth_date: 'Проверьте дату рождения.', pfErr_other: 'Не удалось сохранить. Попробуйте ещё раз.', pfNoName: 'Без имени', pfOrders: 'Мои заказы', pfFavs: 'Избранное', pfOrdersNote: 'Здесь товары, по которым вы нажали «Заказать». Подтверждение заказа приходит в Telegram.', pfOrdersEmpty: 'Пока нет заказов.', pfFavsEmpty: 'Пока пусто. Нажимайте сердечко на карточках.', pfLoading: 'Загрузка…', favAdd: 'В избранное', favRemove: 'Убрать из избранного',
+    storeTitle: 'Наш магазин', menu: 'Меню', all: 'Все модели', writeUs: 'Написать в Telegram', getApp: 'Скачать приложение', tabHome: 'Главная', tabStore: 'Магазин', tabCatalog: 'Каталог', tabSearch: 'Поиск', tabLang: 'Язык', tabOrder: 'Заказать', installIos: 'Установить на iPhone', tabProfile: 'Профиль', pfTitle: 'Профиль', pfSettings: 'Настройки профиля', pfLoginTitle: 'Войдите в профиль', pfLoginText: 'Войдите через Telegram: мы сохраним ваши данные, и заказывать станет быстрее.', pfLoginBtn: 'Войти через Telegram', pfWaiting: 'Ждём подтверждения в Telegram. Нажмите «Старт» и поделитесь номером, потом вернитесь сюда.', pfExpired: 'Время ожидания истекло. Нажмите кнопку ещё раз.', pfLastName: 'Фамилия', pfFirstName: 'Имя', pfMiddleName: 'Отчество', pfBirth: 'Дата рождения', pfGender: 'Пол', pfMale: 'Мужской', pfFemale: 'Женский', pfPhone: 'Номер телефона', pfEmail: 'Почта', pfPhLast: 'Введите фамилию', pfPhFirst: 'Введите имя', pfPhMiddle: 'Введите отчество', pfPhEmail: 'Введите почту', pfSave: 'Сохранить', pfSaved: 'Сохранено ✓', pfLogout: 'Выйти из профиля', pfBack: 'Назад', pfNet: 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.', pfErr_name: 'Введите имя или фамилию.', pfErr_phone: 'Проверьте номер телефона.', pfErr_email: 'Проверьте адрес почты.', pfErr_birth_date: 'Проверьте дату рождения.', pfErr_other: 'Не удалось сохранить. Попробуйте ещё раз.', pfNoName: 'Без имени', pfOrders: 'Мои заказы', pfFavs: 'Избранное', pfOrdersNote: 'Здесь товары, по которым вы нажимали «Заказать». Статус обновляет магазин, о каждом изменении приходит сообщение в Telegram.', pfOrdersEmpty: 'Пока нет заказов.', pfFavsEmpty: 'Пока пусто. Нажимайте сердечко на карточках.', pfLoading: 'Загрузка…', favAdd: 'В избранное', favRemove: 'Убрать из избранного', mySize: 'Мой размер', mySizeTitle: 'Ваш размер', mySizeHint: 'Выберите один или несколько размеров — покажем только модели, где они есть.', mySizeDone: 'Готово', mySizeClear: 'Сбросить', mySizeNote: s => `Ваши размеры: ${s}`, mySizeEdit: 'Изменить', noMySize: 'Нет моделей в вашем размере.', pfMySizeNone: 'не выбран', pfNotify: 'Новинки в Telegram', pfNotifyHint: 'Присылать новые модели в Telegram', pfNotifyErr: 'Не удалось сохранить. Попробуйте ещё раз.', stNew: 'Заявка отправлена', stConfirmed: 'Подтверждён', stTransit: 'В пути', stArrived: 'Прибыл', stDelivered: 'Выдан', stCancelled: 'Отменён',
     iosS1: 'Откройте сайт в Safari.', iosS2: 'Нажмите «Поделиться» (квадрат со стрелкой) внизу экрана.', iosS3: 'Выберите «На экран Домой» и нажмите «Добавить».',
     iosNote: 'Если сайт открыт из Instagram или Telegram, нажмите «⋯» и выберите «Открыть в Safari».', daily: 'Каждый день', friday: 'Пятница', route: 'Проложить маршрут',
     gmaps: 'Открыть в Google Картах', ymaps: 'Открыть в Яндекс Картах', phone: 'Телефон', mapTitle: 'Карта: SAIDOVS STORE'
@@ -525,7 +561,7 @@ const I18N = {
     sizes: () => `O‘lchamlar`, size: s => `O‘lcham ${s}`, askSizes: 'O‘lchamlarni so‘rang', runsSmall: 'Kichik keladi: bir o‘lcham kattasini oling',
     hello: (b, m) => `Assalomu alaykum! ${b} ${m} qiziqtiryapti`, sizeMsg: s => `o‘lcham ${s}`,
     watch: 'Videoni Telegramda ko‘rish', close: 'Yopish', zoom: 'Rasmni to‘liq ekranda ochish',
-    storeTitle: 'Bizning do‘kon', menu: 'Menyu', all: 'Barcha modellar', writeUs: 'Telegramda yozish', getApp: 'Ilovani yuklab olish', tabHome: 'Asosiy', tabStore: 'Do‘kon', tabCatalog: 'Katalog', tabSearch: 'Qidiruv', tabLang: 'Til', tabOrder: 'Buyurtma', installIos: 'iPhone’ga o‘rnatish', tabProfile: 'Profil', pfTitle: 'Profil', pfSettings: 'Profil sozlamalari', pfLoginTitle: 'Profilga kiring', pfLoginText: 'Telegram orqali kiring: ma’lumotlaringiz saqlanadi va buyurtma berish tezlashadi.', pfLoginBtn: 'Telegram orqali kirish', pfWaiting: 'Telegramda tasdiqlash kutilmoqda. «Start» ni bosing, raqamingizni ulashing va shu yerga qayting.', pfExpired: 'Kutish vaqti tugadi. Tugmani yana bosing.', pfLastName: 'Familiya', pfFirstName: 'Ism', pfMiddleName: 'Otasining ismi', pfBirth: 'Tug‘ilgan sana', pfGender: 'Jins', pfMale: 'Erkak', pfFemale: 'Ayol', pfPhone: 'Telefon raqami', pfEmail: 'Pochta', pfPhLast: 'Familiyani kiriting', pfPhFirst: 'Ismni kiriting', pfPhMiddle: 'Otasining ismini kiriting', pfPhEmail: 'Pochtani kiriting', pfSave: 'Saqlash', pfSaved: 'Saqlandi ✓', pfLogout: 'Profildan chiqish', pfBack: 'Orqaga', pfNet: 'Server bilan aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring.', pfErr_name: 'Ism yoki familiyani kiriting.', pfErr_phone: 'Telefon raqamini tekshiring.', pfErr_email: 'Pochta manzilini tekshiring.', pfErr_birth_date: 'Tug‘ilgan sanani tekshiring.', pfErr_other: 'Saqlab bo‘lmadi. Qayta urinib ko‘ring.', pfNoName: 'Ismsiz', pfOrders: 'Buyurtmalarim', pfFavs: 'Sevimlilar', pfOrdersNote: 'Bu yerda «Buyurtma» tugmasini bosgan mahsulotlaringiz. Buyurtma tasdig‘i Telegramda keladi.', pfOrdersEmpty: 'Hozircha buyurtmalar yo‘q.', pfFavsEmpty: 'Hozircha bo‘sh. Kartochkalardagi yurakchani bosing.', pfLoading: 'Yuklanmoqda…', favAdd: 'Sevimlilarga', favRemove: 'Sevimlilardan olib tashlash',
+    storeTitle: 'Bizning do‘kon', menu: 'Menyu', all: 'Barcha modellar', writeUs: 'Telegramda yozish', getApp: 'Ilovani yuklab olish', tabHome: 'Asosiy', tabStore: 'Do‘kon', tabCatalog: 'Katalog', tabSearch: 'Qidiruv', tabLang: 'Til', tabOrder: 'Buyurtma', installIos: 'iPhone’ga o‘rnatish', tabProfile: 'Profil', pfTitle: 'Profil', pfSettings: 'Profil sozlamalari', pfLoginTitle: 'Profilga kiring', pfLoginText: 'Telegram orqali kiring: ma’lumotlaringiz saqlanadi va buyurtma berish tezlashadi.', pfLoginBtn: 'Telegram orqali kirish', pfWaiting: 'Telegramda tasdiqlash kutilmoqda. «Start» ni bosing, raqamingizni ulashing va shu yerga qayting.', pfExpired: 'Kutish vaqti tugadi. Tugmani yana bosing.', pfLastName: 'Familiya', pfFirstName: 'Ism', pfMiddleName: 'Otasining ismi', pfBirth: 'Tug‘ilgan sana', pfGender: 'Jins', pfMale: 'Erkak', pfFemale: 'Ayol', pfPhone: 'Telefon raqami', pfEmail: 'Pochta', pfPhLast: 'Familiyani kiriting', pfPhFirst: 'Ismni kiriting', pfPhMiddle: 'Otasining ismini kiriting', pfPhEmail: 'Pochtani kiriting', pfSave: 'Saqlash', pfSaved: 'Saqlandi ✓', pfLogout: 'Profildan chiqish', pfBack: 'Orqaga', pfNet: 'Server bilan aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring.', pfErr_name: 'Ism yoki familiyani kiriting.', pfErr_phone: 'Telefon raqamini tekshiring.', pfErr_email: 'Pochta manzilini tekshiring.', pfErr_birth_date: 'Tug‘ilgan sanani tekshiring.', pfErr_other: 'Saqlab bo‘lmadi. Qayta urinib ko‘ring.', pfNoName: 'Ismsiz', pfOrders: 'Buyurtmalarim', pfFavs: 'Sevimlilar', pfOrdersNote: 'Bu yerda «Buyurtma» tugmasini bosgan mahsulotlaringiz. Holatni do‘kon yangilaydi, har bir o‘zgarish haqida Telegramga xabar keladi.', pfOrdersEmpty: 'Hozircha buyurtmalar yo‘q.', pfFavsEmpty: 'Hozircha bo‘sh. Kartochkalardagi yurakchani bosing.', pfLoading: 'Yuklanmoqda…', favAdd: 'Sevimlilarga', favRemove: 'Sevimlilardan olib tashlash', mySize: 'Mening o‘lchamim', mySizeTitle: 'Sizning o‘lchamingiz', mySizeHint: 'Bir yoki bir nechta o‘lchamni tanlang — faqat shu o‘lchamlari bor modellarni ko‘rsatamiz.', mySizeDone: 'Tayyor', mySizeClear: 'Tozalash', mySizeNote: s => `Sizning o‘lchamlaringiz: ${s}`, mySizeEdit: 'O‘zgartirish', noMySize: 'Sizning o‘lchamingizda modellar yo‘q.', pfMySizeNone: 'tanlanmagan', pfNotify: 'Yangiliklar Telegramda', pfNotifyHint: 'Yangi modellarni Telegramga yuborish', pfNotifyErr: 'Saqlab bo‘lmadi. Qayta urinib ko‘ring.', stNew: 'Buyurtma yuborildi', stConfirmed: 'Tasdiqlandi', stTransit: 'Yo‘lda', stArrived: 'Yetib keldi', stDelivered: 'Topshirildi', stCancelled: 'Bekor qilindi',
     iosS1: 'Saytni Safari’da oching.', iosS2: 'Ekran pastidagi «Ulashish» tugmasini (strelkali kvadrat) bosing.', iosS3: '«Bosh ekranga qo‘shish»ni tanlab, «Qo‘shish»ni bosing.',
     iosNote: 'Agar sayt Instagram yoki Telegram ichida ochilgan bo‘lsa, «⋯» ni bosib, «Safari’da ochish»ni tanlang.', daily: 'Har kuni', friday: 'Juma', route: 'Yo‘nalish olish',
     gmaps: 'Google Xaritada ochish', ymaps: 'Yandex Xaritada ochish', phone: 'Telefon', mapTitle: 'Xarita: SAIDOVS STORE'
@@ -545,7 +581,7 @@ const I18N = {
     sizes: () => `Sizes`, size: s => `Size ${s}`, askSizes: 'Ask about sizes', runsSmall: 'Runs small: size up',
     hello: (b, m) => `Hello! I’m interested in ${b} ${m}`, sizeMsg: s => `size ${s}`,
     watch: 'Watch the video on Telegram', close: 'Close', zoom: 'Open photo full screen',
-    storeTitle: 'Our store', menu: 'Menu', all: 'All models', writeUs: 'Message us on Telegram', getApp: 'Download the app', tabHome: 'Home', tabStore: 'Store', tabCatalog: 'Catalog', tabSearch: 'Search', tabLang: 'Language', tabOrder: 'Order', installIos: 'Install on iPhone', tabProfile: 'Profile', pfTitle: 'Profile', pfSettings: 'Profile settings', pfLoginTitle: 'Sign in to your profile', pfLoginText: 'Sign in with Telegram: we will save your details so ordering is faster.', pfLoginBtn: 'Sign in with Telegram', pfWaiting: 'Waiting for confirmation in Telegram. Tap Start, share your number, then come back here.', pfExpired: 'The wait timed out. Tap the button again.', pfLastName: 'Last name', pfFirstName: 'First name', pfMiddleName: 'Middle name', pfBirth: 'Date of birth', pfGender: 'Gender', pfMale: 'Male', pfFemale: 'Female', pfPhone: 'Phone number', pfEmail: 'Email', pfPhLast: 'Enter last name', pfPhFirst: 'Enter first name', pfPhMiddle: 'Enter middle name', pfPhEmail: 'Enter email', pfSave: 'Save', pfSaved: 'Saved ✓', pfLogout: 'Sign out', pfBack: 'Back', pfNet: 'No connection to the server. Check your internet and try again.', pfErr_name: 'Enter a first or last name.', pfErr_phone: 'Check the phone number.', pfErr_email: 'Check the email address.', pfErr_birth_date: 'Check the date of birth.', pfErr_other: 'Could not save. Please try again.', pfNoName: 'No name', pfOrders: 'My orders', pfFavs: 'Favorites', pfOrdersNote: 'Items where you tapped Order. Order confirmation comes in Telegram.', pfOrdersEmpty: 'No orders yet.', pfFavsEmpty: 'Nothing here yet. Tap the heart on a card.', pfLoading: 'Loading…', favAdd: 'Add to favorites', favRemove: 'Remove from favorites',
+    storeTitle: 'Our store', menu: 'Menu', all: 'All models', writeUs: 'Message us on Telegram', getApp: 'Download the app', tabHome: 'Home', tabStore: 'Store', tabCatalog: 'Catalog', tabSearch: 'Search', tabLang: 'Language', tabOrder: 'Order', installIos: 'Install on iPhone', tabProfile: 'Profile', pfTitle: 'Profile', pfSettings: 'Profile settings', pfLoginTitle: 'Sign in to your profile', pfLoginText: 'Sign in with Telegram: we will save your details so ordering is faster.', pfLoginBtn: 'Sign in with Telegram', pfWaiting: 'Waiting for confirmation in Telegram. Tap Start, share your number, then come back here.', pfExpired: 'The wait timed out. Tap the button again.', pfLastName: 'Last name', pfFirstName: 'First name', pfMiddleName: 'Middle name', pfBirth: 'Date of birth', pfGender: 'Gender', pfMale: 'Male', pfFemale: 'Female', pfPhone: 'Phone number', pfEmail: 'Email', pfPhLast: 'Enter last name', pfPhFirst: 'Enter first name', pfPhMiddle: 'Enter middle name', pfPhEmail: 'Enter email', pfSave: 'Save', pfSaved: 'Saved ✓', pfLogout: 'Sign out', pfBack: 'Back', pfNet: 'No connection to the server. Check your internet and try again.', pfErr_name: 'Enter a first or last name.', pfErr_phone: 'Check the phone number.', pfErr_email: 'Check the email address.', pfErr_birth_date: 'Check the date of birth.', pfErr_other: 'Could not save. Please try again.', pfNoName: 'No name', pfOrders: 'My orders', pfFavs: 'Favorites', pfOrdersNote: 'Items where you tapped Order. The store updates the status and you get a Telegram message for every change.', pfOrdersEmpty: 'No orders yet.', pfFavsEmpty: 'Nothing here yet. Tap the heart on a card.', pfLoading: 'Loading…', favAdd: 'Add to favorites', favRemove: 'Remove from favorites', mySize: 'My size', mySizeTitle: 'Your size', mySizeHint: 'Pick one or more sizes — we will show only models that have them.', mySizeDone: 'Done', mySizeClear: 'Clear', mySizeNote: s => `Your sizes: ${s}`, mySizeEdit: 'Change', noMySize: 'No models in your size.', pfMySizeNone: 'not set', pfNotify: 'New arrivals in Telegram', pfNotifyHint: 'Send new models to Telegram', pfNotifyErr: 'Could not save. Please try again.', stNew: 'Request sent', stConfirmed: 'Confirmed', stTransit: 'On the way', stArrived: 'Arrived', stDelivered: 'Handed over', stCancelled: 'Cancelled',
     iosS1: 'Open this site in Safari.', iosS2: 'Tap Share (the square with an arrow) at the bottom of the screen.', iosS3: 'Choose “Add to Home Screen” and tap Add.',
     iosNote: 'If the site is open inside Instagram or Telegram, tap “⋯” and choose “Open in Safari”.', daily: 'Every day', friday: 'Friday', route: 'Get directions',
     gmaps: 'Open in Google Maps', ymaps: 'Open in Yandex Maps', phone: 'Phone', mapTitle: 'Map: SAIDOVS STORE'
@@ -837,6 +873,10 @@ function card(it){
       buy.href = orderUrl(fullMsg, sel.value);
     });
     actions.append(sel);
+    if (filter === 'mysize') { // в разделе «Мой размер» сразу выбираем подходящий размер
+      const m = it.sizes.find(z => mySizes.includes(z));
+      if (m !== undefined) { sel.value = String(m); sel.dispatchEvent(new Event('change')); }
+    }
   } else if (!it.acc){ // у аксессуаров размеров нет, подпись «Размеры уточняйте» не нужна
     sizeInfo = h('p', {class:'sizes', text:t('askSizes')});
   }
@@ -877,13 +917,16 @@ function render(){
       : filter === 'kids' ? it.kids && !it.acc
       : it.acc ? false // аксессуары показываем только в своём разделе
       : filter === 'deals' ? (!it.sizes || it.sale) : !!it.sizes) // «Скидки» — посты без размеров и посты с пометкой SALE, остальные разделы — только с размерами
-    && (filter !== 'new' || (it.isNew && !it.stock && !it.sale)) && (filter !== 'stock' || it.stock));
+    && (filter !== 'new' || (it.isNew && !it.stock && !it.sale)) && (filter !== 'stock' || it.stock)
+    && (filter !== 'mysize' || (it.sizes && mySizes.some(z => it.sizes.includes(z)))));
   $('#grid').replaceChildren(...list.map(card));
+  mySizeBar();
   const st = $('#state');
   st.hidden = list.length > 0;
   st.textContent = t(!items.length ? 'empty'
     : filter === 'new' && !q ? 'noNew'
     : filter === 'stock' && !q ? 'noStock'
+    : filter === 'mysize' && !q ? 'noMySize'
     : filter === 'deals' && !q ? 'noDeals'
     : filter === 'kids' && !q ? 'noKids'
     : filter === 'accessories' && !q ? 'noAcc'
@@ -939,6 +982,7 @@ function setTab(name){
   document.querySelectorAll('#tabbar [data-tab]').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === name)));
 }
 function setFilter(f){
+  if (f === 'mysize' && !mySizes.length) { openSizes(true, true); return; } // сначала выбираем размер
   filter = f;
   syncTab();
   const inAcc = ACC_GROUP.includes(filter);
@@ -1038,6 +1082,9 @@ langSheet.addEventListener('click', e => {
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') openLang(false); });
 /* ---------- Профиль клиента ---------- */
+const MYSIZE_KEY = 'sw_mysizes';
+let mySizes = [];
+try { mySizes = (JSON.parse(localStorage.getItem(MYSIZE_KEY) || '[]') || []).map(Number).filter(Number.isFinite); } catch {}
 const PF_API = `${CONFIG.SUPABASE_URL}/functions/v1/profile-api`;
 const PF_KEY = 'sw_session', PF_CACHE = 'sw_profile';
 const pf = {el: $('#profile'), view: 'none', session: null, token: null, timer: null, deadline: 0, busy: false, polling: false, msgKey: '', waitKey: '', profile: null};
@@ -1074,6 +1121,7 @@ function pfApplyLang(){
   if (pf.msgKey) $('#pf-msg').textContent = t(pf.msgKey);
   if (pf.waitKey) $('#pf-wait').textContent = t(pf.waitKey);
   if (pf.profile) pfHeader(pf.profile);
+  mySizeUI();
 }
 function pfHeader(p){
   pf.profile = p;
@@ -1088,6 +1136,7 @@ function pfFill(p){
   document.querySelectorAll('#pf-form input[name="gender"]').forEach(r => { r.checked = r.value === p.gender; });
   pfHeader(p);
   try { localStorage.setItem(PF_CACHE, JSON.stringify(p)); } catch {}
+  pfExtras(p);
 }
 function pfClearSession(){
   pf.session = null; pf.profile = null;
@@ -1095,6 +1144,9 @@ function pfClearSession(){
   $('#pf-name').textContent = ''; $('#pf-tel').textContent = '';
   favs = {}; try { localStorage.removeItem(FAV_KEY); } catch {}
   refreshHearts(); pfUpdateCounts();
+  mySizes = []; try { localStorage.removeItem(MYSIZE_KEY); } catch {}
+  pfSetNotify(false); mySizeUI();
+  if (filter === 'mysize') setFilter(''); else if (loadState === 'ready') render();
 }
 function pfStopPoll(){ clearInterval(pf.timer); pf.timer = null; }
 
@@ -1243,6 +1295,7 @@ async function pfLoadOrders(){
     h('div', {class: 'pf-item-main'},
       h('div', {class: 'pf-item-title', text: o.title || t('noName')}),
       h('div', {class: 'pf-item-sub', text: [o.size ? t('size', String(o.size).replace('.', ',')) : '', o.price ? `${o.price}$` : ''].filter(Boolean).join(' · ')}),
+      h('span', {class: `pf-st st-${o.status || 'new'}`, text: t(ST_KEYS[o.status] || 'stNew')}),
       h('div', {class: 'pf-item-date', text: fmtDate(o.t)}),
       h('a', {class: 'pf-link', href: botLink(o.album, o.size), target: '_blank', rel: 'noopener', text: t('order')})))));
 }
@@ -1252,13 +1305,100 @@ function pfBack(){
 }
 document.querySelectorAll('#pf-home [data-pf]').forEach(b => b.addEventListener('click', () => {
   const v = b.dataset.pf;
+  if (v === 'size') { openSizes(true, false); return; }
   pfShow(v);
   if (v === 'orders') pfLoadOrders();
   else if (v === 'favs') pfRenderFavs();
   else pfMsg('', '');
 }));
 pfUpdateCounts();
-if (pf.session) pfSyncFavs();
+if (pf.session) {
+  pfSyncFavs();
+  pfCall({action: 'me', session: pf.session}).then(r => { // подтянуть размеры и подписку на новинки с сервера
+    if (r.ok && r.data?.profile) pfExtras(r.data.profile);
+    else if (r.status === 401) pfClearSession();
+  });
+}
+
+/* ---------- Мой размер и уведомления ---------- */
+const ST_KEYS = {new: 'stNew', confirmed: 'stConfirmed', in_transit: 'stTransit', arrived: 'stArrived', delivered: 'stDelivered', cancelled: 'stCancelled'};
+const fmtSize = z => String(z).replace('.', ',');
+function mySizeUI(){
+  const v = $('#pf-size-val');
+  if (v) v.textContent = mySizes.length ? mySizes.map(fmtSize).join(', ') : t('pfMySizeNone');
+}
+function mySizeBar(){
+  const bar = $('#mysize-bar');
+  bar.hidden = filter !== 'mysize' || !mySizes.length;
+  if (!bar.hidden) $('#mysize-text').textContent = t('mySizeNote', mySizes.map(fmtSize).join(', '));
+}
+function saveMySizes(arr, push){
+  mySizes = [...new Set(arr.map(Number).filter(Number.isFinite))].sort((a, b) => a - b);
+  try { localStorage.setItem(MYSIZE_KEY, JSON.stringify(mySizes)); } catch {}
+  mySizeUI();
+  if (push && pf.session) pfCall({action: 'sizes_set', session: pf.session, sizes: mySizes});
+}
+// Размеры, которые есть в каталоге (для выбора); пока каталог не загружен — 20–46
+function catalogSizes(){
+  const set = new Set();
+  items.forEach(it => (it.sizes || []).forEach(z => set.add(z)));
+  if (!set.size) for (let z = 20; z <= 46; z++) set.add(z);
+  return [...set].sort((a, b) => a - b);
+}
+const szSheet = $('#sizesheet');
+let szApply = false, szDraft = [];
+function szDraw(){
+  $('#sz-grid').replaceChildren(...catalogSizes().map(z => {
+    const b = h('button', {class: 'sz', type: 'button', 'aria-pressed': String(szDraft.includes(z)), text: fmtSize(z)});
+    b.addEventListener('click', () => {
+      szDraft = szDraft.includes(z) ? szDraft.filter(x => x !== z) : [...szDraft, z];
+      b.setAttribute('aria-pressed', String(szDraft.includes(z)));
+    });
+    return b;
+  }));
+}
+function openSizes(o, apply){
+  szApply = !!apply; szDraft = [...mySizes]; szDraw();
+  szSheet.hidden = false; document.body.classList.add('sheet-open');
+}
+function szClose(){
+  szSheet.hidden = true;
+  if (pf.el.hidden && sheet.hidden && langSheet.hidden) document.body.classList.remove('sheet-open');
+}
+$('#sz-done').addEventListener('click', () => {
+  saveMySizes(szDraft, true);
+  szClose();
+  if (mySizes.length && (szApply || filter === 'mysize')) { if (filter === 'mysize') render(); else setFilter('mysize'); if (pf.el.hidden === false) openProfile(false); scrollTo({top: 0, behavior: 'smooth'}); }
+  else if (filter === 'mysize') setFilter('');
+  else render();
+});
+$('#sz-clear').addEventListener('click', () => { szDraft = []; szDraw(); });
+szSheet.addEventListener('click', e => { if (e.target === szSheet) szClose(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !szSheet.hidden) szClose(); });
+$('#mysize-edit').addEventListener('click', () => openSizes(true, false));
+
+// Данные профиля с сервера: размеры и подписка на новинки
+function pfSetNotify(on){ const b = $('#pf-notify'); if (b) b.setAttribute('aria-checked', String(!!on)); }
+function pfExtras(p){
+  pfSetNotify(p.notify_new);
+  const srv = Array.isArray(p.my_sizes) ? p.my_sizes : [];
+  if (srv.length) { saveMySizes(srv, false); if (filter === 'mysize') render(); }
+  else if (mySizes.length && pf.session) pfCall({action: 'sizes_set', session: pf.session, sizes: mySizes});
+}
+$('#pf-notify').addEventListener('click', async () => {
+  const b = $('#pf-notify'), on = b.getAttribute('aria-checked') !== 'true';
+  pfSetNotify(on);
+  const r = await pfCall({action: 'notify_set', session: pf.session, on});
+  if (r.status === 401) { pfClearSession(); pfPrepareLogin(); return; }
+  if (!r.ok) {
+    pfSetNotify(!on);
+    const hint = b.querySelector('.pf-hint'), old = hint.textContent;
+    hint.textContent = t('pfNotifyErr'); hint.style.color = 'var(--red)';
+    setTimeout(() => { hint.textContent = t('pfNotifyHint'); hint.style.color = ''; }, 3000);
+  }
+  else if (pf.profile) pf.profile.notify_new = on;
+});
+mySizeUI();
 
 $('#pf-back').addEventListener('click', pfBack);
 $('#menu-profile').addEventListener('click', () => { toggleMenu(false); openProfile(true); });
