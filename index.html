@@ -213,14 +213,32 @@ body.sheet-open{overflow:hidden}
 #splash{display:none;position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#9B6CFF 0%,#6D3FE0 55%,#4A24B8 100%);align-items:center;justify-content:center;flex-direction:column;color:#fff;transition:opacity .5s ease,visibility .5s}
 html.app:not(.nosplash) #splash{display:flex}
 #splash.out{opacity:0;visibility:hidden}
-#splash .sp-logo{width:140px;height:140px;border-radius:32px;box-shadow:0 16px 48px rgba(20,0,80,.45);animation:spIn .7s cubic-bezier(.2,.8,.2,1) both}
+#splash .sp-logo{display:none;width:140px;height:140px;border-radius:32px;box-shadow:0 16px 48px rgba(20,0,80,.45)}
+#splash .sp-stage{position:relative;width:260px;height:210px;perspective:760px;display:flex;align-items:center;justify-content:center;animation:spFade .4s ease both}
+#splash .sp-glow{position:absolute;left:50%;top:46%;width:230px;height:230px;margin:-115px 0 0 -115px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 68%);animation:spGlow 5s ease-in-out both}
+#splash .sp-3d{position:relative;width:210px;height:160px;transform-style:preserve-3d;animation:sp3d 5s both}
+#splash .sp-l{position:absolute;left:0;top:0;width:100%;height:100%;-webkit-mask:url(icons/logo-shape.png) center/100% 100% no-repeat;mask:url(icons/logo-shape.png) center/100% 100% no-repeat}
+#splash .sp-l.front{background:linear-gradient(115deg,#fff 0%,#fff 38%,#efe6ff 50%,#fff 62%,#fff 100%) 0 0/300% 100%;animation:spShine 2.2s 1.5s ease-in-out 2 both}
+#splash .sp-floor{width:170px;height:22px;margin-top:6px;border-radius:50%;background:radial-gradient(ellipse,rgba(20,0,80,.55) 0%,rgba(20,0,80,0) 70%);animation:spFloor 5s both}
+@supports not ((-webkit-mask-image:url(x)) or (mask-image:url(x))){#splash .sp-stage,#splash .sp-floor{display:none}#splash .sp-logo{display:block}}
 #splash .sp-name{margin-top:26px;font-weight:800;font-size:28px;letter-spacing:.5px;animation:spUp .7s .25s ease both}
 #splash .sp-load{width:min(280px,72vw);margin-top:44px;animation:spUp .7s .45s ease both}
 #splash .sp-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-weight:700;font-size:16px}
 #splash .sp-row span:last-child{font-weight:600;opacity:.85}
 #splash .sp-bar{height:14px;border-radius:7px;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.9);padding:2px;box-sizing:border-box}
 #splash .sp-fill{height:100%;width:0;border-radius:4px;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.7)}
-@keyframes spIn{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
+@keyframes sp3d{
+0%{transform:translateY(-30px) rotateX(18deg) rotateY(-540deg) scale(.35);animation-timing-function:cubic-bezier(.12,.7,.2,1)}
+32%{transform:translateY(0) rotateX(-6deg) rotateY(0deg) scale(1);animation-timing-function:ease-in-out}
+46%{transform:translateY(-8px) rotateX(-10deg) rotateY(26deg) scale(1)}
+60%{transform:translateY(0) rotateX(6deg) rotateY(-26deg) scale(1);animation-timing-function:ease-in-out}
+68%{transform:translateY(0) rotateX(0deg) rotateY(0deg) scale(1);animation-timing-function:cubic-bezier(.5,0,.2,1)}
+96%{transform:translateY(0) rotateX(0deg) rotateY(360deg) scale(1.08);animation-timing-function:ease-out}
+100%{transform:translateY(0) rotateX(0deg) rotateY(360deg) scale(1)}}
+@keyframes spFade{from{opacity:0}to{opacity:1}}
+@keyframes spShine{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes spGlow{0%{opacity:0;transform:scale(.5)}35%{opacity:1;transform:scale(1)}100%{opacity:.8;transform:scale(1.1)}}
+@keyframes spFloor{0%{opacity:0;transform:scale(.4)}35%{opacity:1;transform:scale(1)}50%{transform:scale(1.12)}64%{transform:scale(.9)}100%{opacity:1;transform:scale(1)}}
 @keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 /* Профиль клиента */
 .profile{position:fixed;inset:0;z-index:70;background:#F4F5FA;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -303,6 +321,8 @@ html.app .profile[data-view=home] .pf-back,html.app .profile[data-view=login] .p
 </head>
 <body>
 <div id="splash" aria-hidden="true">
+  <div class="sp-stage"><div class="sp-glow"></div><div class="sp-3d" id="sp-3d"></div></div>
+  <div class="sp-floor"></div>
   <img class="sp-logo" src="icons/icon-512.png" alt="">
   <div class="sp-name">SaidovaWomen</div>
   <div class="sp-load">
@@ -1441,6 +1461,18 @@ if ('serviceWorker' in navigator) {
 (function () {
   var el = document.getElementById('splash');
   if (!el) return;
+  var box = document.getElementById('sp-3d');
+  if (box) {
+    var N = 40, STEP = 1.7, html = '';
+    function mix(a, b, t) { return Math.round(a + (b - a) * t); }
+    for (var i = 0; i < N; i++) {
+      var u = Math.pow(Math.abs(2 * i / (N - 1) - 1), 3), t = i / (N - 1), z = ((i - (N - 1) / 2) * STEP).toFixed(2);
+      var front = i === N - 1;
+      var col = 'rgb(' + mix(40, 225, u) + ',' + mix(16, 205, u) + ',' + mix(125, 255, u) + ')';
+      html += '<div class="sp-l' + (front ? ' front' : '') + '" style="transform:translateZ(' + z + 'px);' + (front ? '' : 'background:' + col) + '"></div>';
+    }
+    box.innerHTML = html;
+  }
   var pct = document.getElementById('sp-pct'), fill = document.getElementById('sp-fill'), txt = document.getElementById('sp-txt');
   try {
     var l = localStorage.getItem('lang') || (navigator.language || '').slice(0, 2);
