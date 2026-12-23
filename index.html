@@ -214,32 +214,13 @@ body.sheet-open{overflow:hidden}
 html.app:not(.nosplash) #splash{display:flex}
 #splash.out{opacity:0;visibility:hidden}
 #splash .sp-logo{display:none;width:140px;height:140px;border-radius:32px;box-shadow:0 16px 48px rgba(20,0,80,.45)}
-#splash .sp-stage{position:relative;width:260px;height:210px;perspective:760px;display:flex;align-items:center;justify-content:center;animation:spFade .4s ease both}
-#splash .sp-glow{position:absolute;left:50%;top:46%;width:230px;height:230px;margin:-115px 0 0 -115px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 68%);animation:spGlow 5s ease-in-out both}
-#splash .sp-3d{position:relative;width:210px;height:160px;transform-style:preserve-3d;animation:sp3d 5s both}
-#splash .sp-l{position:absolute;left:0;top:0;width:100%;height:100%;-webkit-mask:url(icons/logo-shape.png) center/100% 100% no-repeat;mask:url(icons/logo-shape.png) center/100% 100% no-repeat}
-#splash .sp-l.front{background:linear-gradient(115deg,#fff 0%,#fff 38%,#efe6ff 50%,#fff 62%,#fff 100%) 0 0/300% 100%;animation:spShine 2.2s 1.5s ease-in-out 2 both}
-#splash .sp-floor{width:170px;height:22px;margin-top:6px;border-radius:50%;background:radial-gradient(ellipse,rgba(20,0,80,.55) 0%,rgba(20,0,80,0) 70%);animation:spFloor 5s both}
-@supports not ((-webkit-mask-image:url(x)) or (mask-image:url(x))){#splash .sp-stage,#splash .sp-floor{display:none}#splash .sp-logo{display:block}}
-#splash .sp-name{margin-top:26px;font-weight:800;font-size:28px;letter-spacing:.5px;animation:spUp .7s .25s ease both}
-#splash .sp-load{width:min(280px,72vw);margin-top:44px;animation:spUp .7s .45s ease both}
+#splash canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+#splash .sp-name{position:absolute;left:0;right:0;top:63%;text-align:center;font-weight:800;font-size:28px;letter-spacing:.5px;text-shadow:0 4px 18px rgba(30,0,100,.45);animation:spUp .7s 1.2s ease both}
+#splash .sp-load{position:absolute;left:50%;bottom:9%;width:min(280px,72vw);margin-left:calc(min(280px,72vw) / -2);animation:spUp .7s .45s ease both}
 #splash .sp-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-weight:700;font-size:16px}
 #splash .sp-row span:last-child{font-weight:600;opacity:.85}
 #splash .sp-bar{height:14px;border-radius:7px;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.9);padding:2px;box-sizing:border-box}
 #splash .sp-fill{height:100%;width:0;border-radius:4px;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.7)}
-@keyframes sp3d{
-0%{transform:translateY(-24px) rotateX(10deg) rotateY(-200deg) scale(.5);animation-timing-function:cubic-bezier(.2,.6,.25,1)}
-40%{transform:translateY(0) rotateX(-6deg) rotateY(0deg) scale(1);animation-timing-function:ease-in-out}
-58%{transform:translateY(-6px) rotateX(-8deg) rotateY(22deg) scale(1);animation-timing-function:ease-in-out}
-78%{transform:translateY(0) rotateX(5deg) rotateY(-22deg) scale(1);animation-timing-function:ease-in-out}
-100%{transform:translateY(0) rotateX(0deg) rotateY(0deg) scale(1)}}
-@keyframes spShine{from{background-position:100% 0}to{background-position:0 0}}
-@keyframes spGlow{0%{opacity:0;transform:scale(.5)}35%{opacity:1;transform:scale(1)}100%{opacity:.8;transform:scale(1.1)}}
-@keyframes spFloor{0%{opacity:0;transform:scale(.4)}40%{opacity:1;transform:scale(1)}58%{transform:scale(1.08)}78%{transform:scale(.94)}100%{opacity:1;transform:scale(1)}}
-@keyframes spFade{from{opacity:0}to{opacity:1}}
-@keyframes spShine{from{background-position:100% 0}to{background-position:0 0}}
-@keyframes spGlow{0%{opacity:0;transform:scale(.5)}35%{opacity:1;transform:scale(1)}100%{opacity:.8;transform:scale(1.1)}}
-@keyframes spFloor{0%{opacity:0;transform:scale(.4)}35%{opacity:1;transform:scale(1)}50%{transform:scale(1.12)}64%{transform:scale(.9)}100%{opacity:1;transform:scale(1)}}
 @keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 /* Профиль клиента */
 .profile{position:fixed;inset:0;z-index:70;background:#F4F5FA;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -322,9 +303,8 @@ html.app .profile[data-view=home] .pf-back,html.app .profile[data-view=login] .p
 </head>
 <body>
 <div id="splash" aria-hidden="true">
-  <div class="sp-stage"><div class="sp-glow"></div><div class="sp-3d" id="sp-3d"></div></div>
-  <div class="sp-floor"></div>
-  <img class="sp-logo" src="icons/icon-512.png" alt="">
+  <canvas id="sp-cv"></canvas>
+  <img class="sp-logo" id="sp-fb" src="icons/icon-512.png" alt="">
   <div class="sp-name">SaidovaWomen</div>
   <div class="sp-load">
     <div class="sp-row"><span id="sp-pct">0%</span><span id="sp-txt">Загрузка...</span></div>
@@ -1462,37 +1442,143 @@ if ('serviceWorker' in navigator) {
 (function () {
   var el = document.getElementById('splash');
   if (!el) return;
-  var box = document.getElementById('sp-3d');
-  if (box) {
-    var N = 40, STEP = 1.7, html = '';
-    function mix(a, b, t) { return Math.round(a + (b - a) * t); }
-    for (var i = 0; i < N; i++) {
-      var u = Math.pow(Math.abs(2 * i / (N - 1) - 1), 3), t = i / (N - 1), z = ((i - (N - 1) / 2) * STEP).toFixed(2);
-      var front = i === N - 1;
-      var col = 'rgb(' + mix(40, 225, u) + ',' + mix(16, 205, u) + ',' + mix(125, 255, u) + ')';
-      html += '<div class="sp-l' + (front ? ' front' : '') + '" style="transform:translateZ(' + z + 'px);' + (front ? '' : 'background:' + col) + '"></div>';
-    }
-    box.innerHTML = html;
-  }
+  var cv = document.getElementById('sp-cv'), cx = cv.getContext && cv.getContext('2d');
   var pct = document.getElementById('sp-pct'), fill = document.getElementById('sp-fill'), txt = document.getElementById('sp-txt');
   try {
     var l = localStorage.getItem('lang') || (navigator.language || '').slice(0, 2);
     txt.textContent = l === 'uz' ? 'Yuklanmoqda...' : l === 'en' ? 'Loading...' : 'Загрузка...';
   } catch (e) {}
+  if (!cx) { document.getElementById('sp-fb').style.display = 'block'; }
+  var PIECES = [[[-0.413,0.006],[-0.41,0.003],[-0.005,0.005],[0.109,0.356],[0.123,0.38],[0.141,0.397],[0.16,0.408],[0.184,0.415],[0.44,0.415],[0.459,0.41],[0.471,0.403],[0.49,0.385],[0.499,0.371],[0.506,0.346],[0.505,0.318],[0.404,0.009],[0.404,0.004],[0.659,0.003],[0.683,0.008],[0.718,0.02],[0.759,0.04],[0.81,0.08],[0.849,0.127],[0.876,0.177],[0.944,0.387],[0.954,0.428],[0.957,0.462],[0.956,0.495],[0.951,0.53],[0.937,0.575],[0.921,0.606],[0.905,0.63],[0.877,0.66],[0.858,0.676],[0.809,0.706],[0.764,0.722],[0.73,0.728],[0.048,0.728],[-0.018,0.717],[-0.061,0.702],[-0.104,0.68],[-0.162,0.635],[-0.207,0.584],[-0.234,0.543],[-0.258,0.489]],[[0.399,-0.002],[-0.014,0.001],[-0.009,-0.003],[-0.013,-0.022],[-0.122,-0.355],[-0.137,-0.38],[-0.154,-0.398],[-0.171,-0.408],[-0.198,-0.416],[-0.456,-0.415],[-0.487,-0.402],[-0.512,-0.374],[-0.521,-0.346],[-0.518,-0.315],[-0.42,-0.015],[-0.418,-0.002],[-0.644,-0.002],[-0.686,-0.009],[-0.734,-0.025],[-0.787,-0.055],[-0.835,-0.099],[-0.861,-0.135],[-0.886,-0.183],[-0.955,-0.395],[-0.963,-0.431],[-0.965,-0.496],[-0.959,-0.532],[-0.949,-0.566],[-0.932,-0.599],[-0.916,-0.624],[-0.896,-0.647],[-0.867,-0.674],[-0.834,-0.696],[-0.802,-0.711],[-0.742,-0.727],[-0.068,-0.728],[-0.016,-0.721],[0.033,-0.706],[0.093,-0.674],[0.149,-0.632],[0.193,-0.582],[0.227,-0.525],[0.249,-0.471]]];
+  var D = 0.34, CAMZ = 11, LIGHT = norm([0.45, 0.65, 0.75]);
+  function norm(v) { var m = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); return [v[0] / m, v[1] / m, v[2] / m]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cl(x) { return Math.max(0, Math.min(1, x)); }
+  function eo(x) { return 1 - Math.pow(1 - x, 3); }
+  function eio(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function mixc(a, b, t) { return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * t) + ',' + Math.round(a[1] + (b[1] - a[1]) * t) + ',' + Math.round(a[2] + (b[2] - a[2]) * t) + ')'; }
+  var DARK = [58, 26, 150];
+  var pcs = PIECES.map(function (p) {
+    var a = 0; for (var i = 0; i < p.length; i++) { var j = (i + 1) % p.length; a += p[i][0] * p[j][1] - p[j][0] * p[i][1]; }
+    return { p: p, ccw: a > 0 };
+  });
+  function rotM(rx, ry, rz) {
+    var cx_ = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz);
+    // R = Rz * Ry * Rx
+    return [
+      [cz * cy, cz * sy * sx - sz * cx_, cz * sy * cx_ + sz * sx],
+      [sz * cy, sz * sy * sx + cz * cx_, sz * sy * cx_ - cz * sx],
+      [-sy, cy * sx, cy * cx_]
+    ];
+  }
+  function mv(R, v) { return [R[0][0] * v[0] + R[0][1] * v[1] + R[0][2] * v[2], R[1][0] * v[0] + R[1][1] * v[1] + R[1][2] * v[2], R[2][0] * v[0] + R[2][1] * v[1] + R[2][2] * v[2]]; }
+  var W = 0, H = 0, F = 0, OX = 0, OY = 0, DPR = 1;
+  function proj(p) { var k = F / (CAMZ - p[2]); return [OX + p[0] * k, OY - p[1] * k]; }
+  function drawLogo(o) {
+    var R = rotM(o.rx, o.ry, o.rz), parts = [];
+    pcs.forEach(function (pc, k) {
+      var col = k ? o.bot : o.top, n = pc.p.length, Fv = [], Bv = [], Fs = [], Bs = [], zsum = 0;
+      for (var i = 0; i < n; i++) {
+        var x = pc.p[i][0] * o.s, y = pc.p[i][1] * o.s;
+        var f = mv(R, [x, y, D / 2 * o.s]), b = mv(R, [x, y, -D / 2 * o.s]);
+        f = [f[0] + o.x, f[1] + o.y, f[2] + o.z]; b = [b[0] + o.x, b[1] + o.y, b[2] + o.z];
+        Fv.push(f); Bv.push(b); Fs.push(proj(f)); Bs.push(proj(b)); zsum += f[2] + b[2];
+      }
+      parts.push({ pc: pc, col: col, Fv: Fv, Bv: Bv, Fs: Fs, Bs: Bs, z: zsum / (2 * n) });
+    });
+    parts.sort(function (a, b) { return a.z - b.z; });
+    var cam = [0, 0, CAMZ];
+    parts.forEach(function (pt) {
+      var n = pt.pc.p.length, sides = [];
+      for (var i = 0; i < n; i++) {
+        var j = (i + 1) % n, e = [pt.pc.p[j][0] - pt.pc.p[i][0], pt.pc.p[j][1] - pt.pc.p[i][1]];
+        var nl = Math.sqrt(e[0] * e[0] + e[1] * e[1]) || 1;
+        var n2 = pt.pc.ccw ? [e[1] / nl, -e[0] / nl, 0] : [-e[1] / nl, e[0] / nl, 0];
+        var nw = mv(R, n2);
+        var c = [(pt.Fv[i][0] + pt.Fv[j][0] + pt.Bv[i][0] + pt.Bv[j][0]) / 4, (pt.Fv[i][1] + pt.Fv[j][1] + pt.Bv[i][1] + pt.Bv[j][1]) / 4, (pt.Fv[i][2] + pt.Fv[j][2] + pt.Bv[i][2] + pt.Bv[j][2]) / 4];
+        var vv = [cam[0] - c[0], cam[1] - c[1], cam[2] - c[2]];
+        if (dot(nw, vv) > 0) { var dd = Math.sqrt(vv[0] * vv[0] + vv[1] * vv[1] + vv[2] * vv[2]); sides.push({ i: i, j: j, nw: nw, d: dd }); }
+      }
+      sides.sort(function (a, b) { return b.d - a.d; });
+      sides.forEach(function (sd) {
+        var lam = Math.max(0, dot(sd.nw, LIGHT)), br = .3 + .7 * lam;
+        cx.fillStyle = mixc(DARK, pt.col, br); cx.strokeStyle = cx.fillStyle; cx.lineWidth = .6;
+        cx.beginPath(); cx.moveTo(pt.Fs[sd.i][0], pt.Fs[sd.i][1]); cx.lineTo(pt.Fs[sd.j][0], pt.Fs[sd.j][1]);
+        cx.lineTo(pt.Bs[sd.j][0], pt.Bs[sd.j][1]); cx.lineTo(pt.Bs[sd.i][0], pt.Bs[sd.i][1]); cx.closePath(); cx.fill(); cx.stroke();
+      });
+      var fn = mv(R, [0, 0, 1]), fc = [o.x + fn[0] * D / 2 * o.s, o.y + fn[1] * D / 2 * o.s, o.z + fn[2] * D / 2 * o.s];
+      var frontVis = dot(fn, [cam[0] - fc[0], cam[1] - fc[1], cam[2] - fc[2]]) > 0;
+      var S = frontVis ? pt.Fs : pt.Bs, nrm = frontVis ? fn : [-fn[0], -fn[1], -fn[2]];
+      var minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
+      cx.beginPath();
+      for (var q = 0; q < S.length; q++) { var P = S[q]; if (q) cx.lineTo(P[0], P[1]); else cx.moveTo(P[0], P[1]); minx = Math.min(minx, P[0]); miny = Math.min(miny, P[1]); maxx = Math.max(maxx, P[0]); maxy = Math.max(maxy, P[1]); }
+      cx.closePath();
+      var lam2 = Math.max(0, dot(nrm, LIGHT)), g = cx.createLinearGradient(minx, miny, maxx, maxy);
+      g.addColorStop(0, mixc([255, 255, 255], pt.col, .0)); g.addColorStop(1, mixc(pt.col, DARK, .12));
+      cx.fillStyle = g; cx.fill();
+      cx.fillStyle = 'rgba(58,26,150,' + (.16 * (1 - lam2)).toFixed(3) + ')'; cx.fill();
+      cx.strokeStyle = 'rgba(255,255,255,.65)'; cx.lineWidth = 1.1; cx.stroke();
+      if (o.shine > 0) {
+        cx.save(); cx.clip();
+        var w2 = maxx - minx, sx2 = minx - w2 * .5 + (w2 * 2) * o.shineP, gg = cx.createLinearGradient(sx2, miny, sx2 + w2 * .35, maxy);
+        gg.addColorStop(0, 'rgba(255,255,255,0)'); gg.addColorStop(.5, 'rgba(255,255,255,' + (.55 * o.shine).toFixed(3) + ')'); gg.addColorStop(1, 'rgba(255,255,255,0)');
+        cx.fillStyle = gg; cx.fillRect(minx - 5, miny - 5, w2 + 10, maxy - miny + 10); cx.restore();
+      }
+    });
+  }
+  // объекты: главный логотип и парящие копии (положение в долях экрана, размер в долях ширины)
+  var PAL = [[[255, 255, 255], [226, 208, 255]], [[255, 155, 228], [255, 208, 242]], [[143, 233, 255], [208, 246, 255]], [[201, 168, 255], [178, 140, 255]], [[255, 255, 255], [240, 232, 255]]];
+  var SL = [
+    [.14, .10, -1, .20], [.86, .13, -2, .16], [.08, .33, -3, .13], [.92, .34, -1, .19],
+    [.16, .56, 1.5, .17], [.84, .58, .5, .22], [.52, .98, -2, .15], [.40, .04, -4, .11],
+    [.70, .26, -6, .10], [.28, .22, -7, .09], [.62, .48, -8, .11], [.36, .52, -9, .10]
+  ];
+  var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  var objs = [{ hero: true, z: 0 }];
+  SL.forEach(function (s, i) { var p = PAL[i % PAL.length]; objs.push({ fx: s[0], fy: s[1], z: s[2], fw: s[3], top: p[0], bot: p[1], sp: .25 + rnd() * .5, ph: rnd() * 6.28, ta: .15 + i * .09 }); });
+  objs.sort(function (a, b) { return a.z - b.z; });
+  function size() {
+    W = window.innerWidth; H = window.innerHeight; DPR = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(W * DPR) || cv.height !== Math.round(H * DPR)) { cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
+    F = CAMZ * Math.min(W, H * .55) * .17; OX = W / 2; OY = H * .36;
+  }
+  window.__spRender = function (t) {
+    if (!cx) return; size();
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, W, H);
+    cx.globalCompositeOperation = 'source-over';
+    objs.forEach(function (ob) {
+      if (ob.hero) {
+        var q = eo(cl((t - .1) / 1.3)), sw = cl((t - 3.9) / 1.0), settle = eio(cl((t - 3.8) / 1.2));
+        var gl = cx.createRadialGradient(OX, OY, 0, OX, OY, F / CAMZ * 2.6);
+        gl.addColorStop(0, 'rgba(255,255,255,' + (.5 * q).toFixed(3) + ')'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+        cx.fillStyle = gl; cx.fillRect(0, 0, W, H);
+        var ry = -Math.PI * (1 - eio(cl((t - .1) / 2.0))) + Math.sin(t * .9) * .55 * (1 - settle);
+        drawLogo({ x: 0, y: 0, z: 0, s: 1.75 * q, rx: -.1 + Math.sin(t * .7) * .12 * (1 - settle), ry: ry, rz: 0, top: [255, 255, 255], bot: [241, 232, 255], shine: cl(Math.sin(cl((t - 2.2) / 1.6) * Math.PI)), shineP: cl((t - 2.2) / 1.6) });
+        return;
+      }
+      var a = eo(cl((t - ob.ta) / .9)); if (a <= 0) return;
+      var k = F / (CAMZ - ob.z), tx = (ob.fx - .5) * W, ty = -(ob.fy - .5) * H;
+      var wx = tx / k + Math.cos(t * .5 * ob.sp + ob.ph) * .18, wy = (ty + H * .5 - (OY)) / k + Math.sin(t * .7 * ob.sp + ob.ph) * .28;
+      // fy задаётся относительно экрана: переводим в мировые координаты относительно центра главного логотипа
+      wy = ((H * (.5 - ob.fy)) - (OY - H / 2) * -1 - (H / 2 - OY) * 0) / k;
+      wy = (OY - ob.fy * H) / k + Math.sin(t * .7 * ob.sp + ob.ph) * .28;
+      wx = (ob.fx * W - OX) / k + Math.cos(t * .5 * ob.sp + ob.ph) * .18;
+      var s = ob.fw * W / (2 * k) * a;
+      cx.globalAlpha = Math.min(1, a) * (ob.z < -5 ? .72 : 1);
+      drawLogo({ x: wx, y: wy, z: ob.z, s: s, rx: Math.sin(t * ob.sp * .8 + ob.ph) * .5, ry: t * ob.sp + ob.ph + (1 - a) * 3, rz: Math.sin(t * ob.sp * .6 + ob.ph) * .25, top: ob.top, bot: ob.bot, shine: 0 });
+      cx.globalAlpha = 1;
+    });
+  };
+  function done() { el.classList.add('out'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 600); }
   var DUR = 5000, t0 = null;
   function step(ts) {
     if (t0 === null) t0 = ts;
-    var k = Math.min(1, (ts - t0) / DUR);
-    var v = Math.round(k * 100);
-    pct.textContent = v + '%';
-    fill.style.width = v + '%';
-    if (k < 1) requestAnimationFrame(step);
-    else setTimeout(function () {
-      el.classList.add('out');
-      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 600);
-    }, 250);
+    var t = Math.min(DUR, ts - t0), k = t / DUR, v = Math.round(k * 100);
+    pct.textContent = v + '%'; fill.style.width = v + '%';
+    window.__spRender(t / 1000);
+    if (k < 1) requestAnimationFrame(step); else setTimeout(done, 250);
   }
-  requestAnimationFrame(step);
+  if (!window.__spManual) requestAnimationFrame(step);
 })();
 </script>
 </body>
