@@ -228,13 +228,14 @@ html.app:not(.nosplash) #splash{display:flex}
 #splash .sp-bar{height:14px;border-radius:7px;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.9);padding:2px;box-sizing:border-box}
 #splash .sp-fill{height:100%;width:0;border-radius:4px;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.7)}
 @keyframes sp3d{
-0%{transform:translateY(-30px) rotateX(18deg) rotateY(-540deg) scale(.35);animation-timing-function:cubic-bezier(.12,.7,.2,1)}
-32%{transform:translateY(0) rotateX(-6deg) rotateY(0deg) scale(1);animation-timing-function:ease-in-out}
-46%{transform:translateY(-8px) rotateX(-10deg) rotateY(26deg) scale(1)}
-60%{transform:translateY(0) rotateX(6deg) rotateY(-26deg) scale(1);animation-timing-function:ease-in-out}
-68%{transform:translateY(0) rotateX(0deg) rotateY(0deg) scale(1);animation-timing-function:cubic-bezier(.5,0,.2,1)}
-96%{transform:translateY(0) rotateX(0deg) rotateY(360deg) scale(1.08);animation-timing-function:ease-out}
-100%{transform:translateY(0) rotateX(0deg) rotateY(360deg) scale(1)}}
+0%{transform:translateY(-24px) rotateX(10deg) rotateY(-200deg) scale(.5);animation-timing-function:cubic-bezier(.2,.6,.25,1)}
+40%{transform:translateY(0) rotateX(-6deg) rotateY(0deg) scale(1);animation-timing-function:ease-in-out}
+58%{transform:translateY(-6px) rotateX(-8deg) rotateY(22deg) scale(1);animation-timing-function:ease-in-out}
+78%{transform:translateY(0) rotateX(5deg) rotateY(-22deg) scale(1);animation-timing-function:ease-in-out}
+100%{transform:translateY(0) rotateX(0deg) rotateY(0deg) scale(1)}}
+@keyframes spShine{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes spGlow{0%{opacity:0;transform:scale(.5)}35%{opacity:1;transform:scale(1)}100%{opacity:.8;transform:scale(1.1)}}
+@keyframes spFloor{0%{opacity:0;transform:scale(.4)}40%{opacity:1;transform:scale(1)}58%{transform:scale(1.08)}78%{transform:scale(.94)}100%{opacity:1;transform:scale(1)}}
 @keyframes spFade{from{opacity:0}to{opacity:1}}
 @keyframes spShine{from{background-position:100% 0}to{background-position:0 0}}
 @keyframes spGlow{0%{opacity:0;transform:scale(.5)}35%{opacity:1;transform:scale(1)}100%{opacity:.8;transform:scale(1.1)}}
